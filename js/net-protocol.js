@@ -45,7 +45,7 @@
 
   function playerUrl(code) {
     const url = new URL('jugar.html', location.href);
-    url.search = `?sala=${code}`;
+    url.search = `?sala=${code}${window.RED ? RED.extraLink() : ''}`;
     url.hash = '';
     return url.toString();
   }

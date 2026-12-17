@@ -24,7 +24,8 @@
     const name = NET.cleanName($('nombre').value);
     if (!code) { $('conexion').textContent = 'El código tiene 5 letras.'; return; }
     try { localStorage.setItem(NAME_KEY, name); } catch (_) { /* idem */ }
-    history.replaceState(null, '', `?sala=${code}`);
+    params.set('sala', code); // conserva el resto (p. ej. &servidor=) para que una recarga use la misma red
+    history.replaceState(null, '', `?${params}`);
     show('entrar', false); show('juego');
     $('espera').textContent = 'Conectando…';
     client = NETCLIENT.connect(code, {

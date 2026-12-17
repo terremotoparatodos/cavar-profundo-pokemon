@@ -1,4 +1,4 @@
-// Sala en línea en la pantalla principal (la que se graba). Basada en la de Letras Pokémon.
+// Sala en línea por PeerJS (respaldo: ?red=p2p). Pantalla principal (la que se graba). Basada en la de Letras Pokémon.
 // Asigna los dos lados (0 = izquierda, 1 = derecha) a las PC de los jugadores, los recupera con su token
 // si recargan, valida todo lo que llega y le pasa a versus.js sólo intenciones limpias.
 // El código y los lados se guardan en este navegador: al recargar o al pasar de vertical a horizontal la sala
@@ -157,5 +157,5 @@
     };
   }
 
-  window.ROOM = { open, saved };
+  window.ROOM_P2P = { open, saved, save() {} }; // save: en P2P la partida no se guarda afuera
 })();

@@ -50,12 +50,18 @@ El código y los lados quedan guardados en el navegador de la pantalla principal
 vertical a horizontal, la sala se reabre con el mismo código y los jugadores vuelven solos a su lado.
 **Cerrar sala** borra el código (la próxima sala tiene uno nuevo); **Liberar** deja un lado libre para otra persona.
 
+**Red:** `js/red.js` elige entre el **servicio de salas** (proyecto `salas-pokemon`, Cloudflare: la sala y la partida
+quedan guardadas allá y si la pantalla principal o un jugador recargan, vuelven al mismo punto) y **PeerJS**
+(respaldo, `?red=p2p`). Mientras `SALAS_URL` esté vacía (servicio sin publicar) se usa PeerJS. Para probar contra el
+servicio local: `?servidor=ws://127.0.0.1:8787` (el enlace del jugador lo hereda).
+
 La pantalla principal es la autoridad: valida las respuestas y calcula los bloques; los jugadores sólo mandan
 intenciones. Para jugar desde dos PC distintas, la pantalla principal y `jugar.html` tienen que abrirse desde la
 versión publicada (GitHub Pages): abiertas desde `localhost`, el enlace sólo sirve en la misma PC.
 
 Código: `stage.js` (formato) · `world.js` (pozos) · `dig.js` · `medals.js` · `card.js` · `names.js` · `match.js` ·
-`solo.js` · `versus.js` + `room.js` (sala) · `net-protocol.js` · `net-client.js` + `jugar.js` (jugador) · `app.js`.
+`solo.js` · `versus.js` + `versus-save.js` (partida guardada) · `red.js` · `room-servidor.js` / `room-p2p.js` (sala) ·
+`net-protocol.js` · `net-servidor.js` / `net-p2p.js` + `jugar.js` (jugador) · `app.js`.
 
 Créditos: PeerJS (MIT); retratos [PMDCollab/SpriteCollab](https://github.com/PMDCollab/SpriteCollab) (CC BY-NC 4.0);
 popularidad [PokéTrends](https://poke-trends.com/methodology) (Google Trends, CC BY 4.0); datos de especies

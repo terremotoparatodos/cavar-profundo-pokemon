@@ -51,7 +51,7 @@
     V.players = [newPlayer(), newPlayer()];
     show('inicio', false); show('final', false); show('hud', false); show('lobby');
     $('stage').classList.add('modo-versus');
-    if (!room) room = ROOM.open({ onChange: renderLobby, onAnswer, onTyping, stateFor });
+    if (!room) room = ROOM.open({ onChange: renderLobby, onAnswer, onTyping, stateFor, onRestore: restore });
     renderLobby();
   }
 
@@ -82,6 +82,50 @@
   }
   const ready = () => room && room.seats.every((s, i) => s.token && room.connected(i));
 
+  // Guarda la partida en el servicio de salas (en P2P no hace nada). Se llama en cada cambio de fase.
+  const save = () => { if (room && room.save && V.phase !== 'lobby') room.save(VSAVE.pack(V)); };
+
+  // Al recargar la pantalla principal: si el servicio tenía una partida guardada, se retoma en el mismo punto.
+  function restore(g) {
+    const r = VSAVE.unpack(g);
+    if (!r || !world) return;
+    V.seed = r.seed;
+    TERRAIN.setSeed(r.seed);
+    world.setLanes(STAGE.lanes('versus'), STAGE.BS);
+    V.prompts = r.prompts;
+    V.idx = r.idx;
+    V.players = r.players;
+    V.players.forEach((p, i) => { const L = world.lane(i); L.depth = p.depth; L.camY = p.depth; ui.lados[i].medals.render(p.items); });
+    show('lobby', false); show('final', false); show('versus');
+    if (r.phase === 'final') return finish();
+    if (r.phase === 'pregunta') {
+      const locked = V.players.map((p) => p.locked);
+      ask(); // la pregunta vuelve a arrancar con el reloj entero; lo ya elegido se conserva
+      V.players.forEach((p, i) => { p.locked = locked[i]; });
+      renderSeats(); room.broadcast(); save();
+      return;
+    }
+    const pr = V.prompts[V.idx];
+    V.valued = SCORING.valuePrompt(pr, D, V.seed);
+    ui.n.textContent = `Pregunta ${V.idx + 1} de ${N_PREGUNTAS}`;
+    ui.q.textContent = pr.texto;
+    ui.reloj.classList.add('oculto');
+    V.players.forEach((p, i) => {
+      if (!p.last) return;
+      const u = ui.lados[i];
+      CARD.fill(u.carta, p.last.p, p.last.raw);
+      u.carta.classList.remove('oculto');
+      CARD.reveal(u.carta, p.last, false);
+    });
+    V.phase = 'resultado';
+    const [a, b] = V.players;
+    ui.estado.textContent = a.depth === b.depth ? 'Van empatados' : `Va ganando ${room.seats[a.depth > b.depth ? 0 : 1].name}`;
+    ui.sig.textContent = V.idx + 1 < N_PREGUNTAS ? 'Siguiente pregunta ▸' : 'Ver quién ganó ▸';
+    ui.sig.classList.remove('oculto');
+    renderSeats();
+    room.broadcast();
+  }
+
   // ---------- partida ----------
   function start() {
     if (!ready()) return;
@@ -110,6 +154,7 @@
     ui.lados.forEach((u) => u.carta.classList.add('oculto'));
     renderSeats();
     room.broadcast();
+    save();
   }
 
   function renderSeats() {
@@ -152,6 +197,7 @@
     AUDIO.SFX.item();
     renderSeats();
     room.broadcast();
+    save();
     if (V.players.every((x) => x.locked)) setTimeout(closeQuestion, 600);
     return { ok: true, msg: `¡${NAMES.label(poke)}! Esperando al otro…` };
   }
@@ -172,9 +218,11 @@
       const blocks = val ? val.blocks : 0;
       p.last = { p: p.locked, blocks, tier: SCORING.tierFor(blocks), share: val ? val.share : 0, raw: p.typing };
       p.answers.push({ prompt: V.prompts[V.idx], p: p.locked, blocks, tier: p.last.tier, share: p.last.share, rarest: V.valued.rarest });
+      p.final = p.depth + blocks; // profundidad al terminar de cavar (para la foto guardada)
     });
     renderSeats();
     room.broadcast();
+    save();
     let pending = 2;
     const doneOne = () => { if (--pending === 0) revealBoth(); };
     if (V.players.every((p) => !p.last.blocks)) AUDIO.SFX.zero();
@@ -212,8 +260,10 @@
     ui.estado.textContent = a.depth === b.depth ? 'Van empatados' : `Va ganando ${room.seats[a.depth > b.depth ? 0 : 1].name}`;
     ui.sig.textContent = V.idx + 1 < N_PREGUNTAS ? 'Siguiente pregunta ▸' : 'Ver quién ganó ▸';
     ui.sig.classList.remove('oculto');
+    V.players.forEach((p) => { p.final = null; });
     renderSeats();
     room.broadcast();
+    save();
   }
 
   function next() {
@@ -249,6 +299,7 @@
     show('final');
     AUDIO.SFX.end();
     room.broadcast();
+    save();
   }
 
   // Foto de la partida para la PC de un jugador (sin respuestas ajenas antes de revelarlas).
@@ -292,7 +343,11 @@
     // Al cargar la página: si había una sala abierta en este navegador, volver a ella con el mismo código.
     resume(w) { if (ROOM.saved()) openLobby(w); },
     get active() { return V.phase !== 'off'; },
-    rematch() { if (V.phase === 'final') { show('final', false); show('lobby'); V.phase = 'lobby'; renderLobby(); } },
+    rematch() {
+      if (V.phase !== 'final') return;
+      if (room.save) room.save(null); // la revancha arranca de cero
+      show('final', false); show('lobby'); V.phase = 'lobby'; renderLobby();
+    },
     key(e) {
       if (e.key !== 'Enter') return false;
       if (V.phase === 'lobby') start();

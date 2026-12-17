@@ -1,4 +1,4 @@
-// Conexión de la PC de un jugador a la sala (igual que Letras Pokémon).
+// Conexión de la PC de un jugador a la sala por PeerJS (respaldo: ?red=p2p), igual que Letras Pokémon.
 // Se reconecta sola: si no oye a la pantalla principal en DEAD_MS, cierra y reintenta.
 (() => {
   const RETRY_MS = 3000;
@@ -54,5 +54,5 @@
     return { send };
   }
 
-  window.NETCLIENT = { connect };
+  window.NETCLIENT_P2P = { connect };
 })();
