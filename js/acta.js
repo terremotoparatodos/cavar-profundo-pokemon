@@ -5,6 +5,18 @@
 // pitido largo del «¡A cavar!»: alineando ese pitido en tu grabación con el del video armado desde el acta,
 // todo queda en tiempo real. Los tiempos `t` son milisegundos desde que arrancó la cuenta; `inicioEpoch` es la
 // hora del reloj de la PC en ese momento (referencia aproximada).
+// Eventos (t en ms):
+//   cuenta {ms} · ya · pregunta {idx,id} · siguiente · final {profundidad,ganador} · abandono · retoma {phase,idx}
+//   entrada {seat,text}   cada tecla del cuadro de la pantalla grabada (lo que se ve en el cuadro)
+//   flecha {seat,key,text} moverse por las sugerencias con ↑/↓
+//   escribe {seat,text}   lo que se muestra bajo el nombre de cada jugador («✍ …»), local y del rival
+//   envia {seat,text}     cada intento de elegir · elige {seat,d,nombre,bloques} · rechazo {seat,text,motivo,d?}
+//                         (motivo: desconocido | no-vale | repetido)
+//   aviso {ok,msg}        mensaje que aparece bajo el cuadro de la pantalla grabada
+//   cierra {motivo: ambos|tiempo|enter, elegidos, bloques, detalle[], unaEnUnMillon}
+//   revela {profundidad, medallas} · conexion {seat,on} · sonido {on}
+// Cabecera: semilla, nombres, tiempo, pantalla, y copia de cada pregunta (texto, válidas y bloques de cada
+// respuesta), para que la repetición salga igual aunque el juego cambie después.
 (() => {
   const KEY = 'cavar-actas-v1';
   const MAX_ACTAS = 5;
@@ -28,10 +40,12 @@
   setInterval(persist, 2000);
   addEventListener('beforeunload', persist);
 
+  const VERSION = 2;
+
   window.ACTA = {
     // meta: { seed, orient, nombres:[a,b], tiempo }
     start(meta) {
-      acta = { v: 1, juego: 'cavar-pokemon', inicioEpoch: now(), inicio: new Date().toISOString(), ...meta, eventos: [] };
+      acta = { v: VERSION, juego: 'cavar-pokemon', inicioEpoch: now(), inicio: new Date().toISOString(), ...meta, eventos: [] };
       dirty = true;
       persist();
     },

@@ -30,12 +30,13 @@
 
   const muteBtn = $('mute');
   const syncMute = () => muteBtn.classList.toggle('off', AUDIO.muted);
-  muteBtn.onclick = () => { AUDIO.toggle(); syncMute(); };
+  const logMute = () => { if (ACTA.activa) ACTA.log('sonido', { on: !AUDIO.muted }); };
+  muteBtn.onclick = () => { AUDIO.toggle(); syncMute(); logMute(); };
   syncMute();
 
   addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement) return;
-    if (e.key.toLowerCase() === 'm') { AUDIO.toggle(); syncMute(); return; }
+    if (e.key.toLowerCase() === 'm') { AUDIO.toggle(); syncMute(); logMute(); return; }
     if (VERSUS.active) { VERSUS.key(e); return; }
     if (SOLO.active) { SOLO.key(e); return; }
     if (e.key === 'Enter' && !$('inicio').classList.contains('oculto')) startSolo();

@@ -48,8 +48,11 @@ Las dos pantallas principales usan la misma estructura (`js/markup.js`) y cambia
    cada uno tenía escrito) cavan juntos. Gana el que llega más hondo. El anfitrión avanza con Enter o el botón;
    Enter también cierra la pregunta antes de tiempo. **Escape** termina la partida y vuelve a la sala (mismo código); para una sala nueva, **Cerrar sala** en la sala de espera. Al final, **Revancha** y **Descargar acta**.
 
-**Acta y sincronización:** la pantalla principal anota cada evento con su milisegundo (cuenta, «¡A cavar!», cada
-letra escrita, elecciones, cierres, resultados) en `cavar-acta-<fecha>-<semilla>.json`; también queda en el navegador
+**Acta y sincronización:** la pantalla principal anota cada evento con su milisegundo, para recrear la pantalla
+grabada tal cual: la cuenta y el «¡A cavar!», cada tecla del cuadro, las flechas en las sugerencias, lo que se ve
+escribir a cada uno, cada envío, elecciones y rechazos (no vale, repetido, desconocido), los avisos, cada cierre
+(motivo, Pokémon, bloques, rareza, si fue por tiempo), resultados, desconexiones, recargas y sonido; además copia el
+texto y los valores de cada pregunta (la lista completa está en `js/acta.js`) en `cavar-acta-<fecha>-<semilla>.json`; también queda en el navegador
 (últimas 5). Los tiempos se cuentan desde el inicio de la cuenta; el evento `ya` es el pitido largo del «¡A cavar!»:
 alineando ese pitido con el de la grabación de cámara se sincroniza el video que se arme desde el acta.
 **No silenciar el sonido** en la pantalla que se graba, para que el pitido quede en la grabación.

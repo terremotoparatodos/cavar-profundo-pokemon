@@ -69,19 +69,24 @@
     // Entrada: escribir, sugerencias, elegir.
     let tTimer = 0;
     ui.input.addEventListener('input', () => {
+      if (isHost()) ACTA.log('entrada', { seat: mySeat, text: ui.input.value });
       ui.aviso.textContent = '';
       CARD.suggestions(ui.sug, ui.input.value, submitLocal, ui.input);
       clearTimeout(tTimer);
       tTimer = setTimeout(() => typingLocal(ui.input.value), 120);
     });
     ui.input.addEventListener('keydown', (e) => {
-      if (CARD.suggestKeys(e, ui.sug, ui.input)) return;
+      if (CARD.suggestKeys(e, ui.sug, ui.input)) {
+        if (isHost()) ACTA.log('flecha', { seat: mySeat, key: e.key, text: ui.input.value });
+        return;
+      }
       if (e.key === 'Enter') { e.preventDefault(); submitLocal(); }
     });
     ui.picar.onclick = submitLocal;
   }
 
   function setNote(ok, msg) {
+    if (isHost() && (msg || '') !== ui.aviso.textContent) ACTA.log('aviso', { ok: !!ok, msg: msg || '' });
     ui.aviso.textContent = msg || '';
     ui.aviso.className = `vs-aviso ${ok ? 'ok' : 'mal'}`;
     if (!ok && msg) AUDIO.SFX.wrong();
@@ -209,7 +214,9 @@
     online[1] = room.connected(0);
   }
   function onChange() {
+    const antes = online[1];
     syncNames();
+    if (antes !== online[1] && V.phase !== 'lobby') ACTA.log('conexion', { seat: 1, on: online[1] });
     if (V.phase === 'lobby') renderLobby(); else { renderSeats(); broadcast(); }
   }
   const ready = () => room && room.seats[0].token && room.connected(0);
@@ -262,7 +269,17 @@
     const seed = MATCH.newSeed();
     setupMatch(seed, 0, [newPlayer(), newPlayer()]);
     AUDIO.unlock();
-    ACTA.start({ seed, orient: STAGE.orient, nombres: names.slice(), tiempo: TIEMPO, preguntas: V.prompts.map((p) => p.id) });
+    ACTA.start({
+      seed, orient: STAGE.orient, nombres: names.slice(), tiempo: TIEMPO, cuentaMs: CUENTA_MS, red: RED.modo,
+      pantalla: { ancho: STAGE.W, alto: STAGE.H, camara: STAGE.CAM }, url: location.search,
+      preguntas: V.prompts.map((p) => p.id),
+      // Copia del contenido, para que la repetición salga igual aunque el juego cambie después.
+      detallePreguntas: V.prompts.map((p) => {
+        const v = SCORING.valuePrompt(p, D, seed);
+        return { id: p.id, texto: p.texto, validas: v.valid.length, unaEnUnMillon: v.rarest ? v.rarest.d : 0,
+          valores: Object.fromEntries([...v.values].map(([d, x]) => [d, x.blocks])) };
+      }),
+    });
     cuenta(CUENTA_MS);
   }
   function cuenta(ms) {
@@ -292,25 +309,31 @@
     ui.num.textContent = sec;
     if (sec !== lastSec && sec <= 5 && sec > 0) AUDIO.SFX.tick();
     lastSec = sec;
-    if (left <= 0 && isHost()) closeQuestion();
+    if (left <= 0 && isHost()) closeQuestion('tiempo');
   }, 50);
 
   // Respuesta de un jugador (anfitrión): se valida acá. No vale el Pokémon que ya eligió el otro.
   function onAnswer(seat, text) {
     if (V.phase !== 'pregunta') return { ok: false, msg: 'Ahora no se puede responder.' };
     const p = V.players[seat], other = V.players[1 - seat];
+    ACTA.log('envia', { seat, text });
     if (p.locked) return { ok: false, msg: 'Ya elegiste en esta pregunta.' };
+    // Intento rechazado: queda en el acta (motivo: desconocido | no-vale | repetido) para mostrarlo en la repetición.
+    const rechazo = (motivo, msg, poke) => {
+      ACTA.log('rechazo', { seat, text, motivo, ...(poke ? { d: poke.d } : {}) });
+      return { ok: false, msg };
+    };
     const poke = NAMES.resolve(text);
-    if (!poke) return { ok: false, msg: 'No conozco ese Pokémon' };
-    if (!V.valued.values.has(poke.d)) return { ok: false, msg: `${NAMES.label(poke)} no vale acá` };
-    if (other.locked && other.locked.d === poke.d) return { ok: false, msg: `${NAMES.label(poke)} ya lo eligió ${seatName(1 - seat)}` };
+    if (!poke) return rechazo('desconocido', 'No conozco ese Pokémon');
+    if (!V.valued.values.has(poke.d)) return rechazo('no-vale', `${NAMES.label(poke)} no vale acá`, poke);
+    if (other.locked && other.locked.d === poke.d) return rechazo('repetido', `${NAMES.label(poke)} ya lo eligió ${seatName(1 - seat)}`, poke);
     p.locked = poke;
     p.typing = '';
-    ACTA.log('elige', { seat, d: poke.d });
+    ACTA.log('elige', { seat, d: poke.d, nombre: NAMES.label(poke), bloques: V.valued.values.get(poke.d).blocks });
     AUDIO.SFX.item();
     renderSeats();
     broadcast(); save();
-    if (V.players.every((x) => x.locked)) setTimeout(closeQuestion, 700);
+    if (V.players.every((x) => x.locked)) setTimeout(() => closeQuestion('ambos'), 700);
     return { ok: true, msg: `Elegiste ${NAMES.label(poke)}. Esperando al otro…` };
   }
   function onTyping(seat, text) {
@@ -323,16 +346,35 @@
   }
 
   // Cierra la pregunta (anfitrión): quien no eligió juega lo que tenía escrito, si vale y no es el del otro.
-  function closeQuestion() {
+  // motivo: 'ambos' (eligieron los dos) · 'tiempo' (se terminó el reloj) · 'enter' (lo cerró el anfitrión).
+  function closeQuestion(motivo = 'enter') {
     if (!isHost() || V.phase !== 'pregunta') return;
+    const escrito = V.players.map((p) => p.typing);
+    const porTiempo = [false, false];
     V.players.forEach((p, i) => {
       if (p.locked) return;
       const poke = NAMES.resolve(p.typing, true);
       const other = V.players[1 - i];
-      if (poke && V.valued.values.has(poke.d) && !(other.locked && other.locked.d === poke.d)) p.locked = poke;
+      if (poke && V.valued.values.has(poke.d) && !(other.locked && other.locked.d === poke.d)) { p.locked = poke; porTiempo[i] = true; }
     });
     digAndShow();
-    ACTA.log('cierra', { elegidos: V.players.map((p) => (p.locked ? p.locked.d : 0)), bloques: V.players.map((p) => p.last.blocks) });
+    ACTA.log('cierra', {
+      motivo,
+      elegidos: V.players.map((p) => (p.locked ? p.locked.d : 0)),
+      bloques: V.players.map((p) => p.last.blocks),
+      detalle: V.players.map((p, i) => ({
+        d: p.locked ? p.locked.d : 0,
+        nombre: p.locked ? NAMES.label(p.locked) : null,
+        escrito: escrito[i],
+        porTiempo: porTiempo[i],
+        bloques: p.last.blocks,
+        rareza: p.last.tier.nombre,
+        share: Math.round((p.last.share || 0) * 1e6) / 1e6,
+        profundidadAntes: p.depth,
+        profundidadDespues: p.final,
+      })),
+      unaEnUnMillon: V.valued.rarest ? V.valued.rarest.d : 0,
+    });
     broadcast(); save();
   }
 
@@ -393,7 +435,7 @@
     V.phase = 'resultado';
     V.players.forEach((p) => { p.final = null; });
     resultView();
-    if (isHost()) { ACTA.log('revela', { profundidad: V.players.map((p) => p.depth) }); broadcast(); save(); }
+    if (isHost()) { ACTA.log('revela', { profundidad: V.players.map((p) => p.depth), medallas: V.players.map((p) => MEDALS.count(p.items)) }); broadcast(); save(); }
   }
 
   function next() {
@@ -441,6 +483,7 @@
     syncNames();
     setupMatch(r.seed, r.idx, r.players);
     ACTA.resume(r.seed);
+    ACTA.log('retoma', { phase: r.phase, idx: r.idx, profundidad: r.players.map((p) => p.depth) });
     if (r.phase === 'cuenta') return cuenta(CUENTA_MS);
     if (r.phase === 'final') return finish();
     if (r.phase === 'pregunta') {
@@ -606,7 +649,7 @@
       }
       if (!isHost() || e.key !== 'Enter') return false;
       if (V.phase === 'lobby') start();
-      else if (V.phase === 'pregunta') closeQuestion(); // cerrar la pregunta antes del tiempo
+      else if (V.phase === 'pregunta') closeQuestion('enter'); // cerrar la pregunta antes del tiempo
       else if (V.phase === 'resultado') next();
       else return false;
       return true;
