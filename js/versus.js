@@ -593,6 +593,17 @@
       show('final', false); show('versus', false); show('lobby'); V.phase = 'lobby'; renderLobby();
     },
     key(e) {
+      // Escape (anfitrión): terminar la partida en curso y volver a la sala de espera, con el mismo código.
+      if (isHost() && e.key === 'Escape' && !['lobby', 'off'].includes(V.phase)) {
+        if (!confirm('¿Terminar esta partida y volver a la sala de espera?')) return true;
+        ACTA.log('abandono');
+        V.phase = 'lobby';
+        V.players = [newPlayer(), newPlayer()];
+        if (room && room.save) room.save(null);
+        show('final', false); show('versus', false); show('lobby');
+        renderLobby();
+        return true;
+      }
       if (!isHost() || e.key !== 'Enter') return false;
       if (V.phase === 'lobby') start();
       else if (V.phase === 'pregunta') closeQuestion(); // cerrar la pregunta antes del tiempo
