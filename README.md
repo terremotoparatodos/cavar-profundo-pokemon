@@ -1,6 +1,6 @@
 # ¡Cavá más hondo! (Pokémon)
 
-**Jugar:** [vertical](https://terremotoparatodos.github.io/cavar-profundo-pokemon/) · [horizontal](https://terremotoparatodos.github.io/cavar-profundo-pokemon/horizontal.html) · PC del jugador en el versus: `jugar.html?sala=CÓDIGO` (el enlace lo da la sala).
+**Jugar:** [vertical](https://terremotoparatodos.github.io/cavar-profundo-pokemon/) · [horizontal](https://terremotoparatodos.github.io/cavar-profundo-pokemon/horizontal.html) · versus: el rival abre el enlace que da la sala (`?sala=CÓDIGO`).
 
 Juego para reels inspirado en [Minellion](https://minellion.io) (HydroMC): 7 preguntas, nombrás un Pokémon que
 encaje y, cuanta menos gente lo diría, más bloques cava tu pico. HTML sin build, escenario vertical 1080×1920.
@@ -60,7 +60,7 @@ quedan guardadas allá y si la pantalla principal o un jugador recargan, vuelven
 servicio local: `?servidor=ws://127.0.0.1:8787` (el enlace del jugador lo hereda).
 
 La pantalla principal es la autoridad: valida las respuestas y calcula los bloques; los jugadores sólo mandan
-intenciones. Para jugar desde dos PC distintas, la pantalla principal y `jugar.html` tienen que abrirse desde la
+intenciones. Para jugar desde dos PC distintas, la pantalla principal y la del rival tienen que abrirse desde la
 versión publicada (GitHub Pages): abiertas desde `localhost`, el enlace sólo sirve en la misma PC.
 
 Código: `stage.js` (formato) · `world.js` (pozos) · `dig.js` · `medals.js` · `card.js` · `names.js` · `match.js` ·
