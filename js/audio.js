@@ -51,6 +51,8 @@
       if (rank >= 4) [1568, 1976, 2349].forEach((f, i) => tone(f, 0.35, { at: 0.6 + i * 0.12, type: 'triangle', vol: 0.09 }));
     },
     zero() { tone(300, 0.25, { type: 'triangle', vol: 0.1, slide: -200 }); },
+    // Cuenta regresiva del versus: pitidos cortos (3, 2, 1) y uno largo y agudo en «¡A cavar!» (marca de sincronización).
+    cuenta(n) { if (n > 0) tone(880, 0.16, { type: 'square', vol: 0.14 }); else tone(1320, 0.5, { type: 'square', vol: 0.16 }); },
     end() { [523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, { at: i * 0.12, type: 'triangle', vol: 0.12 })); },
   };
 

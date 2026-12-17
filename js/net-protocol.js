@@ -43,8 +43,9 @@
     try { return JSON.stringify(msg).length <= (fromHost ? MAX_STATE_CHARS : MAX_DEVICE_CHARS); } catch (_) { return false; }
   }
 
+  // Enlace del rival: la misma pantalla (vertical u horizontal) en modo invitado.
   function playerUrl(code) {
-    const url = new URL('jugar.html', location.href);
+    const url = new URL(location.href);
     url.search = `?sala=${code}${window.RED ? RED.extraLink() : ''}`;
     url.hash = '';
     return url.toString();

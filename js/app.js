@@ -43,5 +43,7 @@
 
   show('hotbar', false);
   show('hud', false);
-  VERSUS.resume(world);
+  // ?sala=CÓDIGO → entrar como invitado al versus (la misma pantalla que la del anfitrión).
+  const sala = NET.normalizeCode(STAGE.params.get('sala'));
+  if (sala) VERSUS.join(world, sala); else VERSUS.resume(world);
 })();

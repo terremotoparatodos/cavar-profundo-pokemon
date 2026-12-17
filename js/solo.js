@@ -35,6 +35,7 @@
     G.idx = 0; G.depth = 0; G.answers = []; G.items = {};
     medals.render(G.items);
     show('inicio', false); show('final', false); show('hotbar'); show('hud');
+    show('otra'); show('acta-btn', false); $('otra').textContent = 'Jugar otra vez';
     $('semilla-final').textContent = seed;
     AUDIO.unlock();
     ask();

@@ -46,7 +46,7 @@
       const dy = CAM ? Math.min(740, Math.round(GH * 0.62)) : 1080;
       if (mode === 'versus') {
         // Más abajo que en solo: arriba van la pregunta, los nombres y las dos cartas.
-        const vy = CAM ? Math.min(780, Math.round(GH * 0.65)) : 1180;
+        const vy = CAM ? Math.min(800, Math.round(GH * 0.66)) : 1180;
         return [{ x: 0, w: 540, shaftX: 270, diggerY: vy, char: 'rojo' },
           { x: 540, w: 540, shaftX: 790, diggerY: vy, char: 'misty' }];
       }

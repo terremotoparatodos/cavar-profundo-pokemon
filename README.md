@@ -34,25 +34,29 @@ URL: `?semilla=N` repite las mismas preguntas · `?tiempo=0` sin reloj · `?tiem
 |---|---|
 | `index.html` | Vertical 1080×1920 (reels): cámara 640 px arriba, zona segura de TikTok/Reels/Shorts |
 | `horizontal.html` | Horizontal 1920×1080 (YouTube): cámaras 1920×482 arriba, como el Buscaminas |
-| `jugar.html?sala=CÓDIGO` | PC de cada jugador en el versus |
+| `index.html?sala=CÓDIGO` | Rival en el versus (misma pantalla; `jugar.html` redirige acá) |
 
 Las dos pantallas principales usan la misma estructura (`js/markup.js`) y cambian sólo la orientación.
 
-**Versus en línea** (mismo sistema que Letras Pokémon: PeerJS/WebRTC, `vendor/peerjs.min.js`, MIT):
-1. En la pantalla que se graba: **Versus en línea**. Aparece un código de 5 letras y el enlace del jugador.
-2. Cada jugador abre `jugar.html?sala=CÓDIGO` en su PC y pone su nombre. Si recarga, recupera su lado.
-3. Con los dos conectados: **Empezar** (o Enter). Los dos responden la misma pregunta a la vez, sin ver la del otro;
-   al responder los dos (o al terminarse el tiempo, con lo que cada uno tenía escrito) cavan juntos, cada uno en su
-   pozo: Rojo a la izquierda, Misty a la derecha. Gana el que llega más hondo. Enter cierra la pregunta antes
-   de tiempo y pasa a la siguiente; al final, **Revancha** vuelve a la sala con los mismos jugadores.
+**Versus en línea, pantalla compartida:**
+1. En la pantalla que se graba (vertical u horizontal): **Versus en línea**, tu nombre, y pasale al rival el enlace
+   (`index.html?sala=CÓDIGO` u `horizontal.html?sala=CÓDIGO`) o el código de 5 letras.
+2. El rival abre el enlace en su PC, pone su nombre y ve **la misma pantalla**: los dos pozos, Rojo a la izquierda
+   (anfitrión) y Misty a la derecha (rival). Cada uno escribe en su propio cuadro, debajo de la pregunta.
+3. **Empezar** (o Enter): «3, 2, 1, ¡A cavar!» con pitidos. Los dos ven en vivo lo que escribe y elige el otro, y
+   **no se puede elegir el Pokémon que ya eligió el otro**. Al elegir los dos (o al terminarse el tiempo, con lo que
+   cada uno tenía escrito) cavan juntos. Gana el que llega más hondo. El anfitrión avanza con Enter o el botón;
+   Enter también cierra la pregunta antes de tiempo. Al final, **Revancha** y **Descargar acta**.
 
-El código y los lados quedan guardados en el navegador de la pantalla principal: si se recarga o se pasa de
-vertical a horizontal, la sala se reabre con el mismo código y los jugadores vuelven solos a su lado.
-**Cerrar sala** borra el código (la próxima sala tiene uno nuevo); **Liberar** deja un lado libre para otra persona.
+**Acta y sincronización:** la pantalla principal anota cada evento con su milisegundo (cuenta, «¡A cavar!», cada
+letra escrita, elecciones, cierres, resultados) en `cavar-acta-<fecha>-<semilla>.json`; también queda en el navegador
+(últimas 5). Los tiempos se cuentan desde el inicio de la cuenta; el evento `ya` es el pitido largo del «¡A cavar!»:
+alineando ese pitido con el de la grabación de cámara se sincroniza el video que se arme desde el acta.
+**No silenciar el sonido** en la pantalla que se graba, para que el pitido quede en la grabación.
 
 **Red:** `js/red.js` elige entre el **servicio de salas** (proyecto `salas-pokemon`, Cloudflare: la sala y la partida
 quedan guardadas allá y si la pantalla principal o un jugador recargan, vuelven al mismo punto) y **PeerJS**
-(respaldo, `?red=p2p`). El servicio está en `wss://salas-pokemon.gutiterremoto.workers.dev` (`SALAS_URL`; vacía = PeerJS). Para probar contra el
+(respaldo, `?red=p2p`; el enlace del rival lo hereda). El servicio está en `wss://salas-pokemon.gutiterremoto.workers.dev` (`SALAS_URL`; vacía = PeerJS). Para probar contra el
 servicio local: `?servidor=ws://127.0.0.1:8787` (el enlace del jugador lo hereda).
 
 La pantalla principal es la autoridad: valida las respuestas y calcula los bloques; los jugadores sólo mandan
@@ -61,7 +65,7 @@ versión publicada (GitHub Pages): abiertas desde `localhost`, el enlace sólo s
 
 Código: `stage.js` (formato) · `world.js` (pozos) · `dig.js` · `medals.js` · `card.js` · `names.js` · `match.js` ·
 `solo.js` · `versus.js` + `versus-save.js` (partida guardada) · `red.js` · `room-servidor.js` / `room-p2p.js` (sala) ·
-`net-protocol.js` · `net-servidor.js` / `net-p2p.js` + `jugar.js` (jugador) · `app.js`.
+`net-protocol.js` · `net-servidor.js` / `net-p2p.js` (invitado) · `acta.js` · `app.js`. `jugar.html` sólo redirige.
 
 Créditos: PeerJS (MIT); retratos [PMDCollab/SpriteCollab](https://github.com/PMDCollab/SpriteCollab) (CC BY-NC 4.0);
 popularidad [PokéTrends](https://poke-trends.com/methodology) (Google Trends, CC BY 4.0); datos de especies

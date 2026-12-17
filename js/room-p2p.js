@@ -19,12 +19,14 @@
   const saved = () => load();
 
   // hooks: { onChange(), onAnswer(seat, text) → {ok, msg}, onTyping(seat, text), stateFor(seat) → objeto }
-  function open(hooks) {
+  // opts.lados: cuántos lados remotos tiene la sala (en el versus compartido, 1: el otro se juega en esta pantalla).
+  function open(hooks, opts = {}) {
+    const LADOS = Math.max(1, Math.min(2, Number(opts.lados) || 2));
     const prev = load();
     let peer = null, code = prev ? prev.code : null, idRetries = 0, retryTimer = null, closed = false;
     let status = { kind: 'connecting', text: 'Conectando con el servidor…' };
     const conns = new Set();
-    const seats = [0, 1].map((i) => ({ conn: null, token: prev && prev.seats[i] ? prev.seats[i].token : null,
+    const seats = Array.from({ length: LADOS }, (_, i) => ({ conn: null, token: prev && prev.seats[i] ? prev.seats[i].token : null,
       name: prev && prev.seats[i] ? prev.seats[i].name : '' }));
 
     function save() {

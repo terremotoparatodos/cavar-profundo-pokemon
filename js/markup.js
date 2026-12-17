@@ -49,6 +49,7 @@ document.getElementById('stage').innerHTML = `
       <div id="lobby-link"></div>
       <div id="lobby-estado"></div>
       <p id="lobby-aviso" class="oculto">Abierta desde esta PC (localhost): el enlace sólo sirve acá. Para jugar desde otra PC, abrí la versión publicada.</p>
+      <label id="lobby-yo">Tu nombre <input id="lobby-nombre" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Hasta 12 letras"></label>
       <ul id="lobby-lados"></ul>
       <div class="botones">
         <button id="lobby-empezar" disabled>Empezar</button>
@@ -56,14 +57,26 @@ document.getElementById('stage').innerHTML = `
       </div>
     </div>
 
+    <div id="unirse" class="pantalla oculto">
+      <h2>VERSUS</h2>
+      <p class="sub">Entrás a la sala <b id="unirse-codigo"></b></p>
+      <label>Tu nombre <input id="unirse-nombre" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Hasta 12 letras"></label>
+      <button id="unirse-btn">Entrar</button>
+      <p id="unirse-aviso" class="semilla"></p>
+    </div>
+
     <div id="final" class="pantalla oculto">
       <h2 id="final-titulo"></h2>
       <div id="final-total"></div>
       <ol id="final-lista" class="final-lista"></ol>
       <div id="final-versus" class="oculto"></div>
-      <button id="otra">Jugar otra vez</button>
+      <div class="botones">
+        <button id="otra">Jugar otra vez</button>
+        <button id="acta-btn" class="oculto">Descargar acta</button>
+      </div>
       <p class="semilla">Partida n.º <span id="semilla-final"></span></p>
     </div>
 
+    <div id="red-estado" class="oculto"></div>
     <button id="mute" title="Sonido (M)">♪</button>
   </div>`;

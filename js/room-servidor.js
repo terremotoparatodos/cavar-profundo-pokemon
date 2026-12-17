@@ -4,7 +4,6 @@
 // código y la clave de anfitrión (para volver a tomar la sala al recargar o al cambiar de orientación).
 (() => {
   const KEY = 'cavar-sala-srv-v1';
-  const LADOS = 2;
 
   function load() {
     try {
@@ -19,7 +18,9 @@
   }
 
   // hooks: { onChange(), onAnswer(seat, text) → {ok,msg}, onTyping(seat, text), stateFor(seat), onRestore(data) }
-  function open(hooks) {
+  // opts.lados: cuántos lados remotos (en el versus compartido, 1: el otro se juega en esta pantalla).
+  function open(hooks, opts = {}) {
+    const LADOS = Math.max(1, Math.min(2, Number(opts.lados) || 2));
     const prev = load();
     let code = prev ? prev.code : NET.newRoomCode();
     let clave = prev ? prev.clave : null;
