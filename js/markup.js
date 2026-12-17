@@ -50,7 +50,10 @@ document.getElementById('stage').innerHTML = `
       <div id="lobby-estado"></div>
       <p id="lobby-aviso" class="oculto">Abierta desde esta PC (localhost): el enlace sólo sirve acá. Para jugar desde otra PC, abrí la versión publicada.</p>
       <ul id="lobby-lados"></ul>
-      <button id="lobby-empezar" disabled>Empezar</button>
+      <div class="botones">
+        <button id="lobby-empezar" disabled>Empezar</button>
+        <button id="lobby-cerrar">Cerrar sala</button>
+      </div>
     </div>
 
     <div id="final" class="pantalla oculto">

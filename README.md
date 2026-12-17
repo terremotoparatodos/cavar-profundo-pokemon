@@ -46,6 +46,10 @@ Las dos pantallas principales usan la misma estructura (`js/markup.js`) y cambia
    pozo: Rojo a la izquierda, Misty a la derecha. Gana el que llega más hondo. Enter cierra la pregunta antes
    de tiempo y pasa a la siguiente; al final, **Revancha** vuelve a la sala con los mismos jugadores.
 
+El código y los lados quedan guardados en el navegador de la pantalla principal: si se recarga o se pasa de
+vertical a horizontal, la sala se reabre con el mismo código y los jugadores vuelven solos a su lado.
+**Cerrar sala** borra el código (la próxima sala tiene uno nuevo); **Liberar** deja un lado libre para otra persona.
+
 La pantalla principal es la autoridad: valida las respuestas y calcula los bloques; los jugadores sólo mandan
 intenciones. Para jugar desde dos PC distintas, la pantalla principal y `jugar.html` tienen que abrirse desde la
 versión publicada (GitHub Pages): abiertas desde `localhost`, el enlace sólo sirve en la misma PC.

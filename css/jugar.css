@@ -28,6 +28,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .jug b { font-size: 14px; }
 .jug .prof { color: #ffe066; font-size: 16px; }
 .jug i { font-style: normal; color: #6fe08a; }
+.jug i.off { color: #ff8a5a; }
+#juego.sin-conexion #marcador { opacity: 0.35; }
+#cambiar { font-size: 11px; padding: 8px 12px; }
 #pregunta-n { color: #b9a6ff; font-size: 11px; margin-bottom: 10px; }
 #pregunta-texto { font-size: 18px; margin-bottom: 14px; line-height: 1.5; }
 #reloj { position: relative; height: 14px; background: #000; margin: 26px 0 14px; }

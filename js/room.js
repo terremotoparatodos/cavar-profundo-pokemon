@@ -1,15 +1,37 @@
 // Sala en línea en la pantalla principal (la que se graba). Basada en la de Letras Pokémon.
 // Asigna los dos lados (0 = izquierda, 1 = derecha) a las PC de los jugadores, los recupera con su token
 // si recargan, valida todo lo que llega y le pasa a versus.js sólo intenciones limpias.
+// El código y los lados se guardan en este navegador: al recargar o al pasar de vertical a horizontal la sala
+// se reabre con el mismo código y cada jugador recupera su lado solo. «Cerrar sala» lo borra.
 (() => {
   const ID_RETRIES = 6; // tras recargar, el servidor tarda en liberar el id anterior
+  const ROOM_KEY = 'cavar-sala-v1';
+
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ROOM_KEY) || 'null');
+      if (!raw || !NET.normalizeCode(raw.code)) return null;
+      const seats = Array.isArray(raw.seats) ? raw.seats.slice(0, 2).map((x) => ({
+        token: x && NET.isToken(x.token) ? x.token : null, name: x ? NET.cleanName(x.name) : '' })) : [];
+      return { code: NET.normalizeCode(raw.code), seats };
+    } catch (err) { console.warn('No se pudo leer la sala guardada:', err); return null; }
+  }
+  const saved = () => load();
 
   // hooks: { onChange(), onAnswer(seat, text) → {ok, msg}, onTyping(seat, text), stateFor(seat) → objeto }
   function open(hooks) {
-    let peer = null, code = null, idRetries = 0, retryTimer = null, closed = false;
+    const prev = load();
+    let peer = null, code = prev ? prev.code : null, idRetries = 0, retryTimer = null, closed = false;
     let status = { kind: 'connecting', text: 'Conectando con el servidor…' };
     const conns = new Set();
-    const seats = [0, 1].map(() => ({ conn: null, token: null, name: '' }));
+    const seats = [0, 1].map((i) => ({ conn: null, token: prev && prev.seats[i] ? prev.seats[i].token : null,
+      name: prev && prev.seats[i] ? prev.seats[i].name : '' }));
+
+    function save() {
+      if (closed || !code) return;
+      try { localStorage.setItem(ROOM_KEY, JSON.stringify({ code, seats: seats.map((x) => ({ token: x.token, name: x.name })) })); }
+      catch (err) { console.warn('No se pudo guardar la sala:', err); }
+    }
 
     const setStatus = (kind, text) => { status = { kind, text }; hooks.onChange(); };
     const reply = (conn, msg) => { if (conn && conn.open) conn.send(msg); };
@@ -21,7 +43,7 @@
       code = existing || code || NET.newRoomCode();
       setStatus('connecting', 'Conectando con el servidor…');
       peer = new window.Peer(NET.ROOM_PREFIX + code, { debug: 1 });
-      peer.on('open', () => { idRetries = 0; setStatus('online', 'Sala abierta'); });
+      peer.on('open', () => { idRetries = 0; save(); setStatus('online', 'Sala abierta'); });
       peer.on('connection', onConnection);
       peer.on('disconnected', () => { if (peer && !peer.destroyed) { setStatus('connecting', 'Reconectando con el servidor…'); peer.reconnect(); } });
       peer.on('error', (err) => {
@@ -89,6 +111,7 @@
       s.conn = conn; s.token = msg.token;
       s.name = name || s.name || `JUGADOR ${seat + 1}`;
       conn.seat = seat;
+      save();
       hooks.onChange();
     }
 
@@ -103,7 +126,17 @@
       for (const c of [...conns]) if (now - c.lastSeen > NET.DEAD_MS) drop(c);
     }, NET.PING_MS);
 
+    // Libera un lado (para que entre otra persona).
+    function release(i) {
+      const s = seats[i];
+      if (s.conn) { s.conn.seat = null; if (s.conn.open) { reply(s.conn, { t: 'error', msg: 'La pantalla principal liberó tu lado.' }); s.conn.close(); } }
+      s.conn = null; s.token = null; s.name = '';
+      save();
+      hooks.onChange();
+    }
+
     function close() {
+      try { localStorage.removeItem(ROOM_KEY); } catch (err) { console.warn('No se pudo borrar la sala guardada:', err); }
       closed = true;
       clearInterval(beat);
       clearTimeout(retryTimer);
@@ -119,9 +152,10 @@
       seats,
       connected: (i) => !!(seats[i].conn && seats[i].conn.open),
       broadcast,
+      release,
       close,
     };
   }
 
-  window.ROOM = { open };
+  window.ROOM = { open, saved };
 })();

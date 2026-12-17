@@ -17,6 +17,7 @@
   try { $('nombre').value = localStorage.getItem(NAME_KEY) || ''; } catch (_) { /* idem */ }
 
   let client = null, S = null, deadlineAt = 0, lastPromptKey = '';
+  let everOnline = null; // null = todavía sin intentos fallidos
 
   function enter() {
     const code = NET.normalizeCode($('codigo').value);
@@ -28,7 +29,22 @@
     $('espera').textContent = 'Conectando…';
     client = NETCLIENT.connect(code, {
       onOpen: () => client.send({ t: 'join', token, name }),
-      onStatus: (kind, text) => { $('conexion').textContent = text; $('conexion').className = `estado ${kind}`; },
+      onStatus: (kind, text) => {
+        $('conexion').textContent = text;
+        $('conexion').className = `estado ${kind}`;
+        // Sin conexión: el marcador queda apagado (puede estar viejo) y se ofrece cambiar de código.
+        $('juego').classList.toggle('sin-conexion', kind !== 'online');
+        show('cambiar', kind !== 'online' && everOnline !== null);
+        if (kind === 'error') {
+          everOnline = everOnline || false;
+          $('espera').textContent = /No hay sala/.test(text)
+            ? `No encuentro la sala ${code}. Fijate que la pantalla principal tenga el versus abierto con ese código. Sigo intentando…`
+            : 'Se perdió la conexión con la pantalla principal. Sigo intentando…';
+          show('espera'); show('pregunta', false); show('resultado', false);
+          show('cambiar');
+        }
+        if (kind === 'online') everOnline = true;
+      },
       onMessage,
     });
   }
@@ -55,8 +71,8 @@
       const d = el('div', `jug ${i === me ? 'yo' : ''} lado-${i}`);
       d.append(el('b', '', String(p.name || '')), el('span', 'prof', `${Number(p.depth) || 0} bloques`),
         el('span', 'med', `${Number(p.medals) || 0}/8 medallas`));
-      const estado = st.phase === 'pregunta' ? (p.answered ? '✓ listo' : 'pensando…') : (p.connected ? '' : 'desconectado');
-      if (estado) d.append(el('i', '', estado));
+      const estado = !p.connected ? 'desconectado' : (st.phase === 'pregunta' ? (p.answered ? '✓ listo' : 'pensando…') : '');
+      if (estado) d.append(el('i', p.connected ? '' : 'off', estado));
       m.append(d);
     });
 
@@ -153,6 +169,8 @@
   });
   $('picar').onclick = submit;
   $('entrar-btn').onclick = enter;
+  // Cambiar de sala: vuelve al formulario (recarga sin el código para cortar la conexión vieja).
+  $('cambiar').onclick = () => { location.href = 'jugar.html'; };
   $('nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') enter(); });
   if ($('codigo').value && $('nombre').value) enter();
 })();

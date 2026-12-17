@@ -68,7 +68,13 @@
     room.seats.forEach((s, i) => {
       const li = el('li', room.connected(i) ? 'on' : (s.token ? 'off' : 'libre'));
       li.append(el('b', '', i === 0 ? 'IZQUIERDA' : 'DERECHA'), el('span', '', s.token ? s.name : 'esperando jugador…'));
-      if (s.token) li.append(el('i', '', room.connected(i) ? '● conectado' : '○ desconectado'));
+      if (s.token) {
+        li.append(el('i', '', room.connected(i) ? '● conectado' : '○ desconectado'));
+        const lib = el('button', 'liberar', 'Liberar');
+        lib.title = 'Liberar este lado para que entre otra persona';
+        lib.onclick = () => room.release(i);
+        li.append(lib);
+      }
       ul.append(li);
     });
     $('lobby-empezar').disabled = !ready();
@@ -270,8 +276,21 @@
 
   $('lobby-empezar').onclick = start;
 
+  // Cierra la sala (borra el código guardado) y vuelve al inicio.
+  function closeRoom() {
+    if (room) room.close();
+    room = null;
+    V.phase = 'off';
+    $('stage').classList.remove('modo-versus');
+    show('lobby', false); show('versus', false); show('final', false); show('inicio');
+    world.setLanes(STAGE.lanes('solo'), STAGE.BS);
+  }
+  $('lobby-cerrar').onclick = closeRoom;
+
   window.VERSUS = {
     openLobby,
+    // Al cargar la página: si había una sala abierta en este navegador, volver a ella con el mismo código.
+    resume(w) { if (ROOM.saved()) openLobby(w); },
     get active() { return V.phase !== 'off'; },
     rematch() { if (V.phase === 'final') { show('final', false); show('lobby'); V.phase = 'lobby'; renderLobby(); } },
     key(e) {

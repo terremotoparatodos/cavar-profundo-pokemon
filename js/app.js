@@ -43,4 +43,5 @@
 
   show('hotbar', false);
   show('hud', false);
+  VERSUS.resume(world);
 })();

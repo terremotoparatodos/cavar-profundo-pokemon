@@ -6,7 +6,7 @@
 #lobby-estado { font-size: 18px; color: #aaa; margin-bottom: 10px; }
 #lobby-aviso { font-size: 15px; color: #ffcf5a; line-height: 1.6; max-width: 820px; margin: 0 0 10px; }
 #lobby-lados { list-style: none; padding: 0; margin: 10px 0 0; width: 100%; max-width: 820px; }
-#lobby-lados li { display: grid; grid-template-columns: 220px 1fr auto; gap: 18px; align-items: center; padding: 14px 18px;
+#lobby-lados li { display: grid; grid-template-columns: 220px 1fr auto auto; gap: 18px; align-items: center; padding: 14px 18px;
   margin-bottom: 8px; background: #1d1630; border-left: 10px solid #555; font-size: 22px; text-align: left; }
 #lobby-lados li.on { border-left-color: #6fe08a; }
 #lobby-lados li.off { border-left-color: #ff8a5a; }
@@ -96,3 +96,4 @@
 /* En el versus el botón de sonido taparía el nombre del jugador de la izquierda (la tecla M sigue andando) */
 .modo-versus #mute { display: none; }
 #final-total { white-space: pre-line; line-height: 1.6; }
+#lobby-lados .liberar { font-size: 13px; padding: 8px 12px; margin: 0; pointer-events: auto; }
