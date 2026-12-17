@@ -9,9 +9,9 @@
   const JUEGO = 'cavar-pokemon';
 
   const params = new URLSearchParams(location.search);
-  // Sólo servidores propios: el local para probar o un *.workers.dev con wss (que un enlace no pueda mandar
-  // los nombres y respuestas de los jugadores a cualquier lado).
-  const valido = (u) => /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(u) || /^wss:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/.test(u);
+  // Sólo servidores propios: el local para probar o el publicado (que un enlace no pueda mandar los nombres y
+  // respuestas de los jugadores a otro servicio).
+  const valido = (u) => /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(u) || u === SALAS_URL;
   const pedido = (params.get('servidor') || '').replace(/\/$/, '');
   const servidor = params.get('red') === 'p2p' ? '' : (valido(pedido) ? pedido : SALAS_URL);
   const modo = servidor ? 'servidor' : 'p2p';
