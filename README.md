@@ -52,7 +52,7 @@ vertical a horizontal, la sala se reabre con el mismo código y los jugadores vu
 
 **Red:** `js/red.js` elige entre el **servicio de salas** (proyecto `salas-pokemon`, Cloudflare: la sala y la partida
 quedan guardadas allá y si la pantalla principal o un jugador recargan, vuelven al mismo punto) y **PeerJS**
-(respaldo, `?red=p2p`). Mientras `SALAS_URL` esté vacía (servicio sin publicar) se usa PeerJS. Para probar contra el
+(respaldo, `?red=p2p`). El servicio está en `wss://salas-pokemon.gutiterremoto.workers.dev` (`SALAS_URL`; vacía = PeerJS). Para probar contra el
 servicio local: `?servidor=ws://127.0.0.1:8787` (el enlace del jugador lo hereda).
 
 La pantalla principal es la autoridad: valida las respuestas y calcula los bloques; los jugadores sólo mandan

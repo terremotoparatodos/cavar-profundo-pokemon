@@ -4,8 +4,8 @@
 //   p2p (respaldo):         PeerJS directo entre las PC, como Letras. Se usa con ?red=p2p o si no hay servidor.
 // ?servidor=ws://127.0.0.1:8787 → probar contra el servicio local (sólo se aceptan direcciones conocidas).
 (() => {
-  // Dirección del servicio publicado. Vacía hasta publicarlo: mientras tanto, el sitio sigue con PeerJS.
-  const SALAS_URL = '';
+  // Dirección del servicio publicado (vacía = el sitio usa PeerJS).
+  const SALAS_URL = 'wss://salas-pokemon.gutiterremoto.workers.dev';
   const JUEGO = 'cavar-pokemon';
 
   const params = new URLSearchParams(location.search);
