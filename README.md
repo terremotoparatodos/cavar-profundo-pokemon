@@ -46,7 +46,7 @@ Las dos pantallas principales usan la misma estructura (`js/markup.js`) y cambia
 3. **Empezar** (o Enter): «3, 2, 1, ¡A cavar!» con pitidos. Los dos ven en vivo lo que escribe y elige el otro, y
    **no se puede elegir el Pokémon que ya eligió el otro**. Al elegir los dos (o al terminarse el tiempo, con lo que
    cada uno tenía escrito) cavan juntos. Gana el que llega más hondo. El anfitrión avanza con Enter o el botón;
-   Enter también cierra la pregunta antes de tiempo. Al final, **Revancha** y **Descargar acta**.
+   Enter también cierra la pregunta antes de tiempo. **Escape** termina la partida y vuelve a la sala (mismo código); para una sala nueva, **Cerrar sala** en la sala de espera. Al final, **Revancha** y **Descargar acta**.
 
 **Acta y sincronización:** la pantalla principal anota cada evento con su milisegundo (cuenta, «¡A cavar!», cada
 letra escrita, elecciones, cierres, resultados) en `cavar-acta-<fecha>-<semilla>.json`; también queda en el navegador
