@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¡Cavá más hondo! · Jugador</title>
+<link rel="stylesheet" href="css/jugar.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>¡CAVÁ MÁS HONDO!</h1>
+    <div id="conexion" class="estado"></div>
+  </header>
+
+  <section id="entrar">
+    <label>Código de la sala <input id="codigo" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ABCDE"></label>
+    <label>Tu nombre <input id="nombre" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Hasta 12 letras"></label>
+    <button id="entrar-btn">Entrar</button>
+    <p class="ayuda">Abrí este enlace en tu PC. La pantalla que se graba muestra a los dos cavando.</p>
+  </section>
+
+  <section id="juego" class="oculto">
+    <div id="marcador"></div>
+    <div id="espera" class="caja"></div>
+    <div id="pregunta" class="caja oculto">
+      <div id="pregunta-n"></div>
+      <div id="pregunta-texto"></div>
+      <div id="reloj"><div id="reloj-barra"></div><span id="reloj-num"></span></div>
+      <div id="fila">
+        <input id="respuesta" autocomplete="off" spellcheck="false" placeholder="Escribí un Pokémon…">
+        <button id="picar">Picar</button>
+      </div>
+      <ul id="sugerencias"></ul>
+      <div id="nota"></div>
+    </div>
+    <div id="resultado" class="caja oculto"></div>
+  </section>
+</main>
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/names.js"></script>
+<script src="js/net-protocol.js"></script>
+<script src="js/net-client.js"></script>
+<script src="js/jugar.js"></script>
+</body>
+</html>

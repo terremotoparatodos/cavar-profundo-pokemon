@@ -1,0 +1,208 @@
+@font-face { font-family: 'PS2P'; src: url('../fonts/press-start-2p-latin.woff2') format('woff2'); font-display: block; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b0a10; overflow: hidden; }
+body { display: flex; align-items: center; justify-content: center; font-family: 'PS2P', monospace; color: #fff; }
+
+/* Escenario fijo (vertical 1080×1920 u horizontal 1920×1080, lo fija js/stage.js) escalado a la ventana */
+#stage { position: fixed; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden;
+  image-rendering: pixelated; }
+#mundo { position: absolute; inset: 0; }
+.oculto { display: none !important; }
+
+button { font-family: inherit; color: #fff; cursor: pointer; border: 6px solid #111; background: #6b6b6b;
+  box-shadow: inset -6px -6px 0 #444, inset 6px 6px 0 #9a9a9a; text-shadow: 3px 3px 0 #333; }
+button:hover { background: #7f8fd6; box-shadow: inset -6px -6px 0 #4b5aa0, inset 6px 6px 0 #aab6ff; }
+
+/* HUD */
+#hud { position: absolute; top: 0; left: 0; right: 0; height: 110px; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 36px; background: linear-gradient(#000c, #0000); font-size: 28px;
+  text-shadow: 4px 4px 0 #000; }
+#hud-capa { color: #ffe066; font-size: 24px; }
+#hud-prof { font-size: 40px; }
+#hud-prof small { font-size: 20px; color: #ccc; }
+
+/* Panel de la pregunta */
+#panel { position: absolute; top: 130px; left: 50px; right: 50px; padding: 30px 32px 26px; background: #1d1630ee;
+  border: 6px solid #000; box-shadow: inset 0 0 0 6px #5b3fa0; }
+#consigna-n { font-size: 22px; color: #b9a6ff; margin-bottom: 18px; }
+#consigna { font-size: 40px; line-height: 1.35; margin-bottom: 14px; }
+#consigna-sub { font-size: 18px; color: #aaa; margin-bottom: 24px; }
+#fila-respuesta { display: flex; gap: 16px; }
+#respuesta { flex: 1; min-width: 0; font-family: inherit; font-size: 34px; padding: 18px 20px; background: #000; color: #fff;
+  border: 6px solid #a0a0a0; outline: none; }
+#respuesta:focus { border-color: #fff; }
+#picar { font-size: 30px; padding: 0 30px; }
+#sugerencias { list-style: none; margin: 8px 0 0; padding: 0; }
+#sugerencias li { font-size: 26px; padding: 12px 20px; background: #000a; border-left: 6px solid #444; cursor: pointer; }
+#sugerencias li.activa { background: #3b2d66; border-left-color: #ffe066; }
+.reloj { position: relative; height: 26px; margin-top: 22px; background: #000; border: 4px solid #000; }
+.reloj-barra { height: 100%; width: 100%; background: linear-gradient(#a6ff5c, #4fb81f); transform-origin: left; }
+.reloj-num { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); color: #a6ff5c; font-size: 26px;
+  text-shadow: 3px 3px 0 #000; }
+#aviso { min-height: 26px; margin-top: 18px; font-size: 22px; color: #ff8080; }
+.sacudir { animation: sacudir 0.35s; }
+@keyframes sacudir { 20%, 60% { transform: translateX(-14px); } 40%, 80% { transform: translateX(14px); } }
+
+/* Carta de la respuesta */
+.carta { position: absolute; display: flex; align-items: center; gap: 30px;
+  padding: 24px 30px; background: #12101cf0; border: 6px solid #000; box-shadow: inset 0 0 0 6px var(--tier, #555);
+  animation: entra 0.3s ease-out; }
+#carta { top: 150px; left: 60px; right: 60px; height: 300px; }
+@keyframes entra { from { transform: translateY(-40px) scale(0.9); opacity: 0; } }
+.carta-img { width: 200px; height: 200px; image-rendering: pixelated; border: 6px solid #000; background: #2a2440; }
+.carta-texto { flex: 1; }
+.carta-nombre { font-size: 40px; margin-bottom: 18px; }
+.carta-bloques { font-size: 64px; color: #ffe066; text-shadow: 5px 5px 0 #000; }
+.carta-share { font-size: 20px; color: #bbb; margin-top: 14px; }
+.carta-tier { position: absolute; right: -20px; bottom: -40px; padding: 16px 22px; font-size: 30px; background: var(--tier);
+  color: #111; border: 6px solid #000; transform: rotate(-6deg) scale(0); text-shadow: none; }
+.carta-tier.sello { animation: sello 0.45s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes sello { from { transform: rotate(-20deg) scale(3); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+.carta.millon { animation: entra 0.3s ease-out, brillo 0.8s 1.2s infinite alternate; }
+@keyframes brillo { to { box-shadow: inset 0 0 0 6px #ff4fd8, 0 0 60px 10px #ff4fd8aa; } }
+#siguiente { position: absolute; top: 500px; left: 50%; transform: translateX(-50%); font-size: 30px; padding: 22px 40px; white-space: nowrap; }
+
+#toast { position: absolute; top: 640px; left: 50%; transform: translateX(-50%); padding: 20px 30px; font-size: 28px;
+  background: #000c; border: 6px solid #ffe066; color: #ffe066; white-space: nowrap; animation: entra 0.3s; }
+
+/* Hotbar de objetos */
+#hotbar { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px;
+  background: #000a; border: 6px solid #000; }
+.slot { position: relative; width: 104px; height: 104px; background: #8b8b8b55; border: 4px solid #555; }
+.slot canvas { width: 100%; height: 100%; }
+.slot span { position: absolute; right: 6px; bottom: 4px; font-size: 24px; text-shadow: 3px 3px 0 #000; }
+.slot.nuevo { animation: pop 0.4s; }
+@keyframes pop { 50% { transform: scale(1.25); background: #ffe06688; } }
+
+/* Pantallas de inicio y final */
+.pantalla { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; background: #0b0a10cc; padding: 60px; }
+.pantalla h1 { font-size: 110px; line-height: 1.15; margin: 0 0 40px; color: #ffe066; text-shadow: 10px 10px 0 #6b3d00; }
+.pantalla h2 { font-size: 56px; line-height: 1.4; margin: 0 0 30px; }
+.pantalla h2 span { color: #ffe066; }
+.pantalla .sub { font-size: 28px; line-height: 1.7; color: #ddd; margin: 0 0 40px; }
+.pantalla button { font-size: 36px; padding: 28px 50px; margin-top: 30px; }
+.semilla { font-size: 18px; color: #777; margin-top: 30px; }
+.tiers { display: grid; grid-template-columns: auto auto; gap: 14px 40px; font-size: 24px; text-align: left; }
+.tiers b { color: var(--c); }
+#final-total { font-size: 34px; color: #ccc; margin-bottom: 30px; }
+.final-lista { list-style: none; padding: 0; margin: 0; width: 100%; font-size: 20px; text-align: left; }
+.final-lista li { display: grid; grid-template-columns: 84px 1fr auto; gap: 18px; align-items: center; padding: 12px 16px;
+  margin-bottom: 10px; background: #1d1630; border-left: 10px solid var(--c); }
+.final-lista img { width: 84px; height: 84px; image-rendering: pixelated; background: #2a2440; }
+.final-lista .q { color: #aaa; font-size: 16px; margin-bottom: 8px; line-height: 1.4; }
+.final-lista .a { font-size: 26px; }
+.final-lista .m { color: #ff9be8; font-size: 15px; margin-top: 8px; }
+.final-lista .b { font-size: 36px; color: var(--c); text-align: right; }
+
+#mute { position: absolute; bottom: 60px; right: 30px; width: 80px; height: 80px; font-size: 34px; padding: 0; }
+#mute.off { opacity: 0.45; text-decoration: line-through; }
+
+/* ---------- Lugar para la cámara (por defecto; ?camara=0 lo saca) ---------- */
+#camara { position: absolute; top: 0; left: 0; right: 0; height: var(--cam, 0px); background: #00b140; }
+#juego { position: absolute; left: 0; right: 0; top: var(--cam, 0px); bottom: 0; overflow: hidden; }
+/* ---------- Formato reel (con cámara): todo lo importante dentro de la zona segura ----------
+   Zona segura de TikTok / Reels / Shorts en 1080×1920: abajo 400 px (texto, usuario, música),
+   derecha 170 px (me gusta, comentarios, compartir), arriba ~160 px (cae sobre la cámara).
+   Con cámara de 640 px, el área de juego va de y 640 a 1920 y lo seguro termina en y 1520 (local 880). */
+.vertical.con-camara #juego { border-top: 8px solid #000; }
+.vertical.con-camara #hud { height: 74px; font-size: 22px; padding: 0 190px 0 96px; }
+.vertical.con-camara #panel, .vertical.con-camara #carta, .vertical.con-camara #siguiente, .vertical.con-camara #toast { z-index: 5; }
+.vertical.con-camara .pantalla { z-index: 10; }
+.vertical.con-camara #mute { z-index: 11; }
+.vertical.con-camara #hud-prof { font-size: 34px; }
+.vertical.con-camara #panel { top: 84px; left: 40px; right: 170px; padding: 20px 24px 14px; }
+.vertical.con-camara #consigna-n { font-size: 17px; margin-bottom: 10px; }
+.vertical.con-camara #consigna { font-size: 32px; margin-bottom: 8px; }
+.vertical.con-camara #consigna-sub { font-size: 15px; margin-bottom: 14px; }
+.vertical.con-camara #respuesta { font-size: 28px; padding: 12px 16px; }
+.vertical.con-camara #picar { font-size: 24px; padding: 0 20px; }
+.vertical.con-camara #sugerencias li { font-size: 22px; padding: 9px 16px; }
+.vertical.con-camara .reloj { margin-top: 30px; height: 22px; }
+.vertical.con-camara #aviso { margin-top: 8px; font-size: 19px; min-height: 19px; }
+.vertical.con-camara #carta { top: 84px; left: 40px; right: 170px; height: 230px; gap: 22px; padding: 18px 22px; }
+.vertical.con-camara .carta-img { width: 160px; height: 160px; }
+.vertical.con-camara .carta-nombre { font-size: 30px; margin-bottom: 10px; }
+.vertical.con-camara .carta-bloques { font-size: 52px; }
+.vertical.con-camara .carta-share { font-size: 17px; }
+.vertical.con-camara .carta-tier { right: 14px; bottom: -32px; font-size: 24px; padding: 12px 18px; }
+.vertical.con-camara #siguiente { top: 360px; left: 40px; right: 170px; transform: none; font-size: 26px; padding: 18px 20px; }
+.vertical.con-camara #toast { top: 450px; bottom: auto; left: 200px; right: 170px; transform: none; text-align: center; font-size: 22px;
+  white-space: normal; }
+/* Objetos: columna a la izquierda (zona libre en las tres apps), dentro de la zona segura */
+.vertical.con-camara #hotbar { top: 450px; bottom: auto; left: 16px; transform: none; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4px; padding: 4px; }
+.vertical.con-camara .slot { width: 76px; height: 76px; }
+.vertical.con-camara .slot span { font-size: 18px; }
+.vertical.con-camara #mute { top: 16px; bottom: auto; left: 16px; right: auto; width: 60px; height: 60px; font-size: 24px; }
+.vertical.con-camara .pantalla { padding: 70px 190px 420px 40px; justify-content: flex-start; background: #0b0a10dd; }
+.vertical.con-camara .pantalla h1 { font-size: 64px; margin-bottom: 18px; text-shadow: 6px 6px 0 #6b3d00; }
+.vertical.con-camara .pantalla .sub { font-size: 19px; margin-bottom: 18px; }
+.vertical.con-camara .tiers { font-size: 18px; gap: 8px 30px; }
+.vertical.con-camara .pantalla button { font-size: 28px; padding: 20px 36px; margin-top: 20px; }
+.vertical.con-camara .semilla { margin-top: 12px; font-size: 15px; }
+.vertical.con-camara .pantalla h2 { font-size: 32px; margin-bottom: 8px; }
+.vertical.con-camara #final-total { font-size: 21px; margin-bottom: 12px; }
+.vertical.con-camara .final-lista li { grid-template-columns: 56px 1fr auto; padding: 5px 12px; margin-bottom: 5px; gap: 12px; }
+.vertical.con-camara .final-lista img { width: 56px; height: 56px; }
+.vertical.con-camara .final-lista .q { font-size: 12px; margin-bottom: 3px; }
+.vertical.con-camara .final-lista .a { font-size: 18px; }
+.vertical.con-camara .final-lista .m { font-size: 11px; margin-top: 3px; }
+.vertical.con-camara .final-lista .b { font-size: 26px; }
+
+/* ?guias=1: zonas que tapan las apps (sólo para revisar, no grabar con esto) */
+#guias { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+#guias div { position: absolute; background: rgba(255, 0, 80, 0.28); outline: 3px dashed #ff0050; }
+#guias span { position: absolute; font-size: 16px; color: #fff; text-shadow: 2px 2px 0 #000; padding: 6px; }
+
+/* Medalla ganada */
+.slot.ganada { border-color: #ffd23a; background: #ffd23a2e; }
+
+/* Botones de la pantalla de inicio */
+.botones { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- Horizontal 1920×1080: cámaras 1920×482 arriba, juego 1920×598 abajo ---------- */
+.horizontal #juego { border-top: 6px solid #000; }
+.horizontal #hud { height: 60px; font-size: 20px; padding: 0 40px 0 90px; }
+.horizontal #hud-prof { font-size: 30px; }
+.horizontal #panel, .horizontal #carta, .horizontal #siguiente, .horizontal #toast { z-index: 5; }
+.horizontal .pantalla { z-index: 10; }
+.horizontal #mute { z-index: 11; top: 8px; bottom: auto; left: 16px; right: auto; width: 52px; height: 52px; font-size: 22px; }
+.horizontal #panel { top: 66px; left: 40px; width: 820px; right: auto; padding: 16px 22px 10px; }
+.horizontal #consigna-n { font-size: 15px; margin-bottom: 8px; }
+.horizontal #consigna { font-size: 28px; margin-bottom: 6px; }
+.horizontal #consigna-sub { font-size: 13px; margin-bottom: 10px; }
+.horizontal #respuesta { font-size: 24px; padding: 10px 14px; }
+.horizontal #picar { font-size: 22px; padding: 0 18px; }
+.horizontal #sugerencias li { font-size: 19px; padding: 7px 14px; }
+.horizontal .reloj { margin-top: 26px; height: 18px; }
+.horizontal .reloj-num { font-size: 20px; top: -28px; }
+.horizontal #aviso { margin-top: 6px; font-size: 16px; min-height: 16px; }
+.horizontal #carta { top: 66px; left: 40px; width: 820px; right: auto; height: 210px; gap: 20px; padding: 16px 20px; }
+.horizontal .carta-img { width: 150px; height: 150px; }
+.horizontal .carta-nombre { font-size: 28px; margin-bottom: 10px; }
+.horizontal .carta-bloques { font-size: 48px; }
+.horizontal .carta-share { font-size: 15px; }
+.horizontal .carta-tier { right: 14px; bottom: -28px; font-size: 22px; padding: 10px 16px; }
+.horizontal #siguiente { top: 310px; left: 40px; width: 820px; transform: none; font-size: 24px; padding: 16px 20px; }
+.horizontal #toast { top: 400px; left: 40px; width: 820px; transform: none; font-size: 22px; text-align: center; white-space: normal; }
+.horizontal #hotbar { top: 66px; bottom: auto; left: 980px; transform: none; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4px; padding: 4px; z-index: 4; }
+.horizontal .slot { width: 62px; height: 62px; }
+.horizontal .pantalla { padding: 24px 60px; background: #0b0a10dd; }
+.horizontal .pantalla h1 { font-size: 56px; margin-bottom: 14px; text-shadow: 6px 6px 0 #6b3d00; }
+.horizontal .pantalla h1 br, .horizontal .pantalla .sub br { display: none; }
+.horizontal .pantalla h2 { font-size: 34px; margin-bottom: 10px; }
+.horizontal .pantalla .sub { font-size: 18px; margin-bottom: 16px; }
+.horizontal .tiers { grid-template-columns: repeat(6, auto); gap: 8px 22px; font-size: 15px; }
+.horizontal .pantalla button { font-size: 26px; padding: 18px 34px; margin-top: 18px; }
+.horizontal .semilla { margin-top: 10px; font-size: 14px; }
+.horizontal #final-total { font-size: 20px; margin-bottom: 12px; }
+.horizontal .final-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; max-width: 1500px; }
+.horizontal .final-lista li { grid-template-columns: 52px 1fr auto; padding: 4px 12px; margin: 0; gap: 12px; }
+.horizontal .final-lista img { width: 52px; height: 52px; }
+.horizontal .final-lista .q { font-size: 11px; margin-bottom: 3px; }
+.horizontal .final-lista .a { font-size: 17px; }
+.horizontal .final-lista .m { font-size: 10px; margin-top: 3px; }
+.horizontal .final-lista .b { font-size: 24px; }
