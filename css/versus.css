@@ -165,3 +165,11 @@
 /* vertical de a 3: medallas en una fila chica debajo de los pies, dentro de la zona segura (hasta y 880) */
 .vertical.tres .vs-medallas { display: flex; top: 842px; }
 .vertical.tres .vs-medallas .slot { width: 28px; height: 28px; }
+/* Final de a 3: tres columnas compactas (en vertical, dentro de la zona segura) */
+#final-versus:has(.vs-col:nth-child(3)) { gap: 8px; }
+#final-versus:has(.vs-col:nth-child(3)) .vs-col { min-width: 0; }
+#final-versus:has(.vs-col:nth-child(3)) .vs-col h3 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#final-versus:has(.vs-col:nth-child(3)) .final-lista li { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; padding: 3px 6px; }
+#final-versus:has(.vs-col:nth-child(3)) .final-lista img { width: 30px; height: 30px; }
+#final-versus:has(.vs-col:nth-child(3)) .final-lista .a { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#final-versus:has(.vs-col:nth-child(3)) .final-lista .b { font-size: 14px; }

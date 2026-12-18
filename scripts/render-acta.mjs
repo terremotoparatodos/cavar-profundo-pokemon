@@ -2,7 +2,7 @@
 // (sale fluido aunque la PC esté ocupada). Sin dependencias: habla con Chrome por el protocolo de DevTools.
 //
 //   node scripts/render-acta.mjs --acta .cache/actas/x.json --out D:/Claude/cavar-reels/x [--orient vertical]
-//        [--fps 30] [--max-seg N] [--base http://localhost:5380] [--chrome "C:/Program Files/Google/Chrome/Application/chrome.exe"]
+//        [--fps 30] [--max-seg N] [--desde-seg N] [--base http://localhost:5380] [--chrome "C:/Program Files/Google/Chrome/Application/chrome.exe"]
 //
 // Necesita el sitio servido en --base (p. ej. python -m http.server 5380). Deja:
 //   <out>.mp4  video (sin audio) · <out>.wav  sonidos del juego (con los pitidos de la cuenta)
@@ -82,8 +82,19 @@ try {
   await cdp('Emulation.setVirtualTimePolicy', { policy: 'pause' });
   await evaluar('window.__repe.iniciar()');
   const paso = 1000 / fps;
+  // --desde-seg N: avanzar sin capturar hasta N s (para rehacer sólo el final); el video empieza ahí.
+  const desde = Number(arg('desde-seg', 0));
+  let primero = 0;
+  if (desde > 0) {
+    primero = Math.round(desde * fps);
+    for (let f = 0; f < primero; f += fps) {
+      const vence = una('Emulation.virtualTimeBudgetExpired');
+      await cdp('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: Math.min(fps, primero - f) * paso });
+      await vence;
+    }
+  }
   const t0 = Date.now();
-  for (let f = 0; f < cuadros; f++) {
+  for (let f = primero; f < cuadros; f++) {
     const vence = una('Emulation.virtualTimeBudgetExpired');
     await cdp('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: paso });
     await vence;
