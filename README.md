@@ -48,6 +48,13 @@ Las dos pantallas principales usan la misma estructura (`js/markup.js`) y cambia
    cada uno tenía escrito) cavan juntos. Gana el que llega más hondo. El anfitrión avanza con Enter o el botón;
    Enter también cierra la pregunta antes de tiempo. **Escape** termina la partida y vuelve a la sala (mismo código); para una sala nueva, **Cerrar sala** en la sala de espera. Al final, **Revancha** y **Descargar acta**.
 
+**Nivel:** **Fácil** (por defecto: preguntas por tipo, por color, o tipo y color con al menos 15 respuestas) o
+**Difícil** (cruces de 10 a 45 respuestas: región, letra, doble tipo…). Se elige en el inicio y en la sala de espera;
+queda en la partida guardada y en el acta.
+
+**Versiones:** los `<script>` y `<link>` de `index.html` / `horizontal.html` llevan `?v=…`; cambiarlo en cada
+publicación para que ningún navegador mezcle archivos viejos y nuevos.
+
 **Acta y sincronización:** la pantalla principal anota cada evento con su milisegundo, para recrear la pantalla
 grabada tal cual: la cuenta y el «¡A cavar!», cada tecla del cuadro, las flechas en las sugerencias, lo que se ve
 escribir a cada uno, cada envío, elecciones y rechazos (no vale, repetido, desconocido), los avisos, cada cierre

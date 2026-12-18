@@ -64,5 +64,23 @@
     const n = D.filter(c.test).length;
     if (n >= MIN && n <= MAX) P.push({ ...c, kind: c.id.split(':')[0], grupo: GRUPO[c.id.split(':')[0]] || 'especial', n });
   }
-  window.PROMPTS = P;
+  window.PROMPTS = P; // nivel difícil
+
+  // Nivel fácil: sólo tipo, sólo color, o tipo y color cuando hay muchas respuestas (sin regiones, letras ni dobles tipos).
+  const FACIL_MIN_TIPO_COLOR = 15;
+  const F = [];
+  for (const [k, v] of Object.entries(TIPOS)) {
+    const test = tipo(k);
+    F.push({ id: `tipo:${k}`, texto: `Nombrá un Pokémon de tipo ${v}`, test, kind: 'tipo', grupo: 'tipo', n: D.filter(test).length });
+  }
+  for (const [c, cv] of Object.entries(COLORES)) {
+    const test = (p) => p.c === c;
+    F.push({ id: `color:${c}`, texto: `Nombrá un Pokémon de color ${cv}`, test, kind: 'color', grupo: 'color', n: D.filter(test).length });
+  }
+  for (const c of candidatos) {
+    if (!c.id.startsWith('tipo-color:')) continue;
+    const n = D.filter(c.test).length;
+    if (n >= FACIL_MIN_TIPO_COLOR) F.push({ ...c, kind: 'tipo-color', grupo: 'tipo-color', n });
+  }
+  window.PROMPTS_FACIL = F;
 })();

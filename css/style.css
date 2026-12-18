@@ -206,3 +206,10 @@ button:hover { background: #7f8fd6; box-shadow: inset -6px -6px 0 #4b5aa0, inset
 .horizontal .final-lista .a { font-size: 17px; }
 .horizontal .final-lista .m { font-size: 10px; margin-top: 3px; }
 .horizontal .final-lista .b { font-size: 24px; }
+
+/* Selector de nivel (inicio y sala de espera) */
+.nivel { display: flex; gap: 12px; align-items: center; justify-content: center; font-size: 20px; color: #b9a6ff; margin-top: 18px; }
+.nivel button { font-size: 18px; padding: 10px 18px; margin: 0; opacity: 0.55; }
+.nivel button.activo { opacity: 1; background: #3b8f4a; box-shadow: inset -5px -5px 0 #24602f, inset 5px 5px 0 #6fd383; }
+.horizontal .nivel { margin-top: 10px; font-size: 16px; }
+.horizontal .nivel button { font-size: 15px; padding: 8px 14px; }

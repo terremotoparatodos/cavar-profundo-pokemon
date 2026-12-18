@@ -9,6 +9,7 @@
     return {
       v: 1,
       seed: V.seed,
+      nivel: V.nivel,
       idx: V.idx,
       phase: V.phase === 'cavando' ? 'resultado' : V.phase,
       players: V.players.map((p) => ({
@@ -25,7 +26,8 @@
     if (!g || g.v !== 1 || !Array.isArray(g.players) || g.players.length < 2 || g.players.length > 3) return null;
     if (!['cuenta', 'pregunta', 'resultado', 'final'].includes(g.phase)) return null;
     const seed = num(g.seed, 1, 1e9);
-    const prompts = MATCH.pickPrompts(seed);
+    const nivel = g.nivel === 'facil' ? 'facil' : 'dificil'; // partidas viejas (sin nivel) eran difíciles
+    const prompts = MATCH.pickPrompts(seed, nivel);
     const idx = num(g.idx, 0, prompts.length - 1);
     const byId = new Map(PROMPTS.map((p) => [p.id, p]));
     const rarestCache = new Map();
@@ -52,7 +54,7 @@
       const last = l ? { p: poke(l.d), blocks: num(l.b, 0, 30), tier: SCORING.tierFor(num(l.b, 0, 30)), share: Number(l.s) || 0, raw: String(l.raw || '') } : null;
       return { depth, items, answers, locked: poke(gp.locked), typing: '', last, final: null };
     });
-    return { seed, idx, phase: g.phase, prompts, players };
+    return { seed, nivel, idx, phase: g.phase, prompts, players };
   }
 
   window.VSAVE = { pack, unpack };

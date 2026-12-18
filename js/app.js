@@ -28,6 +28,11 @@
     startSolo();
   };
 
+  // Nivel (fácil: tipos y colores · difícil: cruces raros), en el inicio y en la sala de espera.
+  const syncNivel = () => document.querySelectorAll('[data-nivel]').forEach((b) => b.classList.toggle('activo', b.dataset.nivel === MATCH.nivel));
+  document.querySelectorAll('[data-nivel]').forEach((b) => { b.onclick = () => { MATCH.nivel = b.dataset.nivel; syncNivel(); }; });
+  syncNivel();
+
   const muteBtn = $('mute');
   const syncMute = () => muteBtn.classList.toggle('off', AUDIO.muted);
   const logMute = () => { if (ACTA.activa) ACTA.log('sonido', { on: !AUDIO.muted }); };

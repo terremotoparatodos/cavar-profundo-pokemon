@@ -35,6 +35,7 @@ document.getElementById('stage').innerHTML = `
       <h1>¡CAVÁ<br> MÁS<br> HONDO!</h1>
       <p class="sub">7 preguntas Pokémon.<br> Cuanta menos gente diga tu respuesta,<br> más profundo cava tu pico.</p>
       <div class="tiers" id="tabla-tiers"></div>
+      <div class="nivel">Nivel <button data-nivel="facil">Fácil</button><button data-nivel="dificil">Difícil</button></div>
       <div class="botones">
         <button id="empezar">Jugar solo</button>
         <button id="versus-btn">Versus en línea</button>
@@ -51,6 +52,7 @@ document.getElementById('stage').innerHTML = `
       <p id="lobby-aviso" class="oculto">Abierta desde esta PC (localhost): el enlace sólo sirve acá. Para jugar desde otra PC, abrí la versión publicada.</p>
       <label id="lobby-yo">Tu nombre <input id="lobby-nombre" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Hasta 12 letras"></label>
       <ul id="lobby-lados"></ul>
+      <div class="nivel">Nivel <button data-nivel="facil">Fácil</button><button data-nivel="dificil">Difícil</button></div>
       <div class="botones">
         <button id="lobby-empezar" disabled>Empezar</button>
         <button id="lobby-cerrar">Cerrar sala</button>

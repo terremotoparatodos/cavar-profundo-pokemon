@@ -31,7 +31,7 @@
     TERRAIN.setSeed(seed);
     world.setLanes(STAGE.lanes('solo'), STAGE.BS);
     medals = medals || MEDALS.create($('hotbar'));
-    G.prompts = MATCH.pickPrompts(seed);
+    G.prompts = MATCH.pickPrompts(seed, MATCH.nivel);
     G.idx = 0; G.depth = 0; G.answers = []; G.items = {};
     medals.render(G.items);
     show('inicio', false); show('final', false); show('hotbar'); show('hud');

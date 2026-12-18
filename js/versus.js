@@ -19,7 +19,7 @@
   let world = null, room = null, client = null;
   let ROLE = 'off'; // 'host' | 'remote'
   let mySeat = 0;
-  const V = { phase: 'off', seed: 0, prompts: [], idx: 0, valued: null, deadline: 0, cuentaHasta: 0, players: [] };
+  const V = { phase: 'off', nivel: 'facil', seed: 0, prompts: [], idx: 0, valued: null, deadline: 0, cuentaHasta: 0, players: [] };
   const names = ['', '', ''];
   const online = [false, false, false];
   const newPlayer = () => ({ depth: 0, items: {}, answers: [], locked: null, typing: '', last: null, final: null });
@@ -160,10 +160,11 @@
     setTimeout(() => { if (!ui.input.disabled) ui.input.focus(); }, 50);
   }
 
-  function setupMatch(seed, idx, players) {
+  function setupMatch(seed, idx, players, nivel) {
     V.seed = seed;
+    V.nivel = MATCH.nivelValido(nivel);
     TERRAIN.setSeed(seed);
-    V.prompts = MATCH.pickPrompts(seed);
+    V.prompts = MATCH.pickPrompts(seed, V.nivel);
     V.idx = idx;
     V.valued = SCORING.valuePrompt(V.prompts[idx], D, seed);
     V.players = players;
@@ -283,10 +284,10 @@
     syncNames();
     writeName(names[0]);
     const seed = MATCH.newSeed();
-    setupMatch(seed, 0, Array.from({ length: jugadores() }, newPlayer));
+    setupMatch(seed, 0, Array.from({ length: jugadores() }, newPlayer), MATCH.nivel);
     AUDIO.unlock();
     ACTA.start({
-      seed, orient: STAGE.orient, nombres: names.slice(), tiempo: TIEMPO, cuentaMs: CUENTA_MS, red: RED.modo,
+      seed, nivel: V.nivel, orient: STAGE.orient, nombres: names.slice(), tiempo: TIEMPO, cuentaMs: CUENTA_MS, red: RED.modo,
       pantalla: { ancho: STAGE.W, alto: STAGE.H, camara: STAGE.CAM }, url: location.search,
       preguntas: V.prompts.map((p) => p.id),
       // Copia del contenido, para que la repetición salga igual aunque el juego cambie después.
@@ -499,7 +500,7 @@
     const r = VSAVE.unpack(g);
     if (!r || !world) return;
     syncNames();
-    setupMatch(r.seed, r.idx, r.players);
+    setupMatch(r.seed, r.idx, r.players, r.nivel);
     ACTA.resume(r.seed);
     ACTA.log('retoma', { phase: r.phase, idx: r.idx, profundidad: r.players.map((p) => p.depth) });
     if (r.phase === 'cuenta') return cuenta(CUENTA_MS);
@@ -595,7 +596,7 @@
     const same = V.seed === r.seed && V.players.length === r.players.length;
     if (V.phase === 'cavando' && same && r.idx === V.idx) return; // animando: la foto ya la vamos a alcanzar
     if (r.phase === 'cuenta') {
-      if (!(same && V.phase === 'cuenta')) { setupMatch(r.seed, 0, r.players); cuentaView(Number(s.cuenta) || 0); }
+      if (!(same && V.phase === 'cuenta')) { setupMatch(r.seed, 0, r.players, r.nivel); cuentaView(Number(s.cuenta) || 0); }
       return;
     }
     if (same && V.phase === 'cuenta' && r.phase === 'pregunta' && r.idx === 0) { V.idx = 0; startQuestionRemote(s, r, typing); return; }
@@ -609,7 +610,7 @@
     if (same && V.phase === 'resultado' && r.phase === 'final') return finish();
     if (same && V.phase === r.phase && r.idx === V.idx) { renderSeats(); return; }
     // Desfasado (entró tarde, recargó, se perdió un paso): rearmar todo desde la foto.
-    setupMatch(r.seed, r.idx, r.players);
+    setupMatch(r.seed, r.idx, r.players, r.nivel);
     if (r.phase === 'final') return finish();
     if (r.phase === 'pregunta') return startQuestionRemote(s, r, typing);
     showResultsFromState();
