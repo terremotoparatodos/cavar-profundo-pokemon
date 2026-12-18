@@ -41,10 +41,10 @@ Las dos pantallas principales usan la misma estructura (`js/markup.js`) y cambia
 **Versus en línea, pantalla compartida:**
 1. En la pantalla que se graba (vertical u horizontal): **Versus en línea**, tu nombre, y pasale al rival el enlace
    (`index.html?sala=CÓDIGO` u `horizontal.html?sala=CÓDIGO`) o el código de 5 letras.
-2. El rival abre el enlace en su PC, pone su nombre y ve **la misma pantalla**: los dos pozos, Rojo a la izquierda
-   (anfitrión) y Misty a la derecha (rival). Cada uno escribe en su propio cuadro, debajo de la pregunta.
+2. Cada rival (uno o dos) abre el enlace en su PC, pone su nombre y ve **la misma pantalla**: Rojo (anfitrión),
+   Misty (rival 1) y, en partidas de a 3, Gary (rival 2). Se empieza con los que estén conectados. Cada uno escribe en su propio cuadro, debajo de la pregunta.
 3. **Empezar** (o Enter): «3, 2, 1, ¡A cavar!» con pitidos. Los dos ven en vivo lo que escribe y elige el otro, y
-   **no se puede elegir el Pokémon que ya eligió el otro**. Al elegir los dos (o al terminarse el tiempo, con lo que
+   **no se puede elegir el Pokémon que ya eligió otro**. Al elegir los dos (o al terminarse el tiempo, con lo que
    cada uno tenía escrito) cavan juntos. Gana el que llega más hondo. El anfitrión avanza con Enter o el botón;
    Enter también cierra la pregunta antes de tiempo. **Escape** termina la partida y vuelve a la sala (mismo código); para una sala nueva, **Cerrar sala** en la sala de espera. Al final, **Revancha** y **Descargar acta**.
 

@@ -22,7 +22,7 @@
 
   // Devuelve { seed, idx, phase, prompts, players } listo para usar, o null si la foto no sirve.
   function unpack(g) {
-    if (!g || g.v !== 1 || !Array.isArray(g.players) || g.players.length !== 2) return null;
+    if (!g || g.v !== 1 || !Array.isArray(g.players) || g.players.length < 2 || g.players.length > 3) return null;
     if (!['cuenta', 'pregunta', 'resultado', 'final'].includes(g.phase)) return null;
     const seed = num(g.seed, 1, 1e9);
     const prompts = MATCH.pickPrompts(seed);

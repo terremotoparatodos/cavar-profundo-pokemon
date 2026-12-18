@@ -20,8 +20,8 @@
   let ROLE = 'off'; // 'host' | 'remote'
   let mySeat = 0;
   const V = { phase: 'off', seed: 0, prompts: [], idx: 0, valued: null, deadline: 0, cuentaHasta: 0, players: [] };
-  const names = ['', ''];
-  const online = [false, false];
+  const names = ['', '', ''];
+  const online = [false, false, false];
   const newPlayer = () => ({ depth: 0, items: {}, answers: [], locked: null, typing: '', last: null, final: null });
   const isHost = () => ROLE === 'host';
   const seatName = (i) => names[i] || `JUGADOR ${i + 1}`;
@@ -53,19 +53,7 @@
     ui.sig.onclick = next;
     ui.cuenta = el('div', 'vs-cuenta oculto');
     ui.root.append(ui.panel, ui.sig, ui.cuenta);
-    STAGE.lanes('versus').forEach((L, i) => {
-      const lado = el('div', `vs-lado lado-${i}`);
-      lado.style.left = `${L.x}px`; lado.style.width = `${L.w}px`;
-      const tag = el('div', 'vs-tag'); const nombre = el('span', 'vs-nombre'); const prof = el('span', 'vs-prof', '0');
-      const listo = el('span', 'vs-listo');
-      tag.append(nombre, prof, listo);
-      const carta = CARD.build(el('div', 'carta vs-carta oculto'));
-      const toast = el('div', 'vs-toast oculto');
-      const med = el('div', 'vs-medallas');
-      lado.append(tag, carta, toast, med);
-      ui.root.append(lado);
-      ui.lados.push({ lado, nombre, prof, listo, carta, toast, medals: MEDALS.create(med, 64), toastTimer: 0 });
-    });
+    buildLanes(2);
     // Entrada: escribir, sugerencias, elegir.
     let tTimer = 0;
     ui.input.addEventListener('input', () => {
@@ -84,6 +72,31 @@
     });
     ui.picar.onclick = submitLocal;
   }
+
+  // Un carril por jugador (2 o 3): nombre, carta, aviso y medallas.
+  function buildLanes(n) {
+    if (ui.lados.length === n) return;
+    ui.lados.forEach((u) => u.lado.remove());
+    ui.lados = [];
+    $('stage').classList.toggle('tres', n === 3);
+    STAGE.lanes('versus', n).forEach((L, i) => {
+      const lado = el('div', `vs-lado lado-${i}`);
+      lado.style.left = `${L.x}px`; lado.style.width = `${L.w}px`;
+      const tag = el('div', 'vs-tag'); const nombre = el('span', 'vs-nombre'); const prof = el('span', 'vs-prof', '0');
+      const listo = el('span', 'vs-listo');
+      tag.append(nombre, prof, listo);
+      const carta = CARD.build(el('div', 'carta vs-carta oculto'));
+      const toast = el('div', 'vs-toast oculto');
+      const med = el('div', 'vs-medallas');
+      lado.append(tag, carta, toast, med);
+      ui.root.append(lado);
+      ui.lados.push({ lado, nombre, prof, listo, carta, toast, medals: MEDALS.create(med, 64), toastTimer: 0 });
+    });
+  }
+  const esperando = () => (V.players.length > 2 ? 'Esperando a los demás…' : 'Esperando al otro…');
+  const others = (seat) => V.players.map((p, j) => [p, j]).filter(([, j]) => j !== seat);
+  // Índices de quienes van primeros (más hondo); más de uno = empate.
+  const leaders = () => { const m = Math.max(...V.players.map((p) => p.depth)); return V.players.map((p, i) => (p.depth === m ? i : -1)).filter((i) => i >= 0); };
 
   function setNote(ok, msg) {
     if (isHost() && (msg || '') !== ui.aviso.textContent) ACTA.log('aviso', { ok: !!ok, msg: msg || '' });
@@ -104,7 +117,7 @@
     else if (client) client.send({ t: 'answer', text });
   }
 
-  // ---------- vista (común a los dos lados) ----------
+  // ---------- vista (común a todas las pantallas) ----------
   function renderSeats() {
     if (!ui.root) return;
     ui.lados.forEach((u, i) => {
@@ -123,14 +136,15 @@
     });
     if (V.phase === 'pregunta') {
       const n = V.players.filter((p) => p.locked).length;
-      ui.estado.textContent = n === 2 ? '¡Los dos eligieron!' : (n === 1 ? 'Falta uno…' : 'Elijan: no vale repetir el del otro');
+      const faltan = V.players.length - n;
+      ui.estado.textContent = !faltan ? '¡Todos eligieron!' : (n === 0 ? 'Elijan: no vale repetir lo de otro' : (faltan === 1 ? 'Falta uno…' : `Faltan ${faltan}…`));
     }
     const me = V.players[mySeat];
     const puede = V.phase === 'pregunta' && me && !me.locked;
     ui.entrada.classList.toggle('oculto', V.phase !== 'pregunta');
     ui.input.disabled = !puede;
     ui.picar.disabled = !puede;
-    if (me && me.locked && V.phase === 'pregunta') setNote(true, `Elegiste ${NAMES.label(me.locked)}. Esperando al otro…`);
+    if (me && me.locked && V.phase === 'pregunta') setNote(true, `Elegiste ${NAMES.label(me.locked)}. ${esperando()}`);
   }
 
   function questionView() {
@@ -149,11 +163,12 @@
   function setupMatch(seed, idx, players) {
     V.seed = seed;
     TERRAIN.setSeed(seed);
-    world.setLanes(STAGE.lanes('versus'), STAGE.BS);
     V.prompts = MATCH.pickPrompts(seed);
     V.idx = idx;
     V.valued = SCORING.valuePrompt(V.prompts[idx], D, seed);
     V.players = players;
+    buildLanes(players.length);
+    world.setLanes(STAGE.lanes('versus', players.length), STAGE.bsVersus(players.length));
     V.players.forEach((p, i) => { const L = world.lane(i); L.depth = p.depth; L.camY = p.depth; ui.lados[i].medals.render(p.items); });
     show('lobby', false); show('final', false); show('unirse', false); show('versus');
   }
@@ -190,7 +205,7 @@
     mySeat = 0;
     buildUi();
     V.phase = 'lobby';
-    V.players = [newPlayer(), newPlayer()];
+    V.players = [];
     show('inicio', false); show('final', false); show('hud', false); show('lobby');
     $('stage').classList.add('modo-versus');
     $('lobby-nombre').value = readName();
@@ -201,7 +216,7 @@
         onTyping: (r, text) => onTyping(r + 1, text),
         stateFor: (r) => ({ you: r + 1, snap: snap() }),
         onRestore: hostRestore,
-      }, { lados: 1 });
+      }, { lados: 2 });
     }
     renderLobby();
   }
@@ -209,9 +224,7 @@
     if (!isHost() || !room) return;
     names[0] = NET.cleanName($('lobby-nombre').value) || readName().toUpperCase() || 'JUGADOR 1';
     online[0] = true;
-    const s = room.seats[0];
-    names[1] = s.token ? s.name : '';
-    online[1] = room.connected(0);
+    room.seats.forEach((s, r) => { names[r + 1] = s.token ? s.name : ''; online[r + 1] = room.connected(r); });
   }
   function onChange() {
     const antes = online[1];
@@ -219,7 +232,9 @@
     if (antes !== online[1] && V.phase !== 'lobby') ACTA.log('conexion', { seat: 1, on: online[1] });
     if (V.phase === 'lobby') renderLobby(); else { renderSeats(); broadcast(); }
   }
-  const ready = () => room && room.seats[0].token && room.connected(0);
+  const ready = () => room && room.seats.some((s, r) => s.token && room.connected(r));
+  // Juegan los rivales conectados al empezar: el primero siempre; el segundo, si está (partida de 3).
+  const jugadores = () => (room.seats[1] && room.seats[1].token && room.connected(1) && room.seats[0].token && room.connected(0) ? 3 : 2);
 
   function renderLobby() {
     if (!room) return;
@@ -230,17 +245,18 @@
     $('lobby-aviso').classList.toggle('oculto', !/^(file:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href));
     const ul = $('lobby-lados');
     ul.innerHTML = '';
-    const s = room.seats[0];
-    const li = el('li', room.connected(0) ? 'on' : (s.token ? 'off' : 'libre'));
-    li.append(el('b', '', 'RIVAL'), el('span', '', s.token ? s.name : 'esperando jugador…'));
-    if (s.token) {
-      li.append(el('i', '', room.connected(0) ? '● conectado' : '○ desconectado'));
-      const lib = el('button', 'liberar', 'Liberar');
-      lib.title = 'Liberar el lado para que entre otra persona';
-      lib.onclick = () => room.release(0);
-      li.append(lib);
-    }
-    ul.append(li);
+    room.seats.forEach((s, r) => {
+      const li = el('li', room.connected(r) ? 'on' : (s.token ? 'off' : 'libre'));
+      li.append(el('b', '', r === 0 ? 'RIVAL 1' : 'RIVAL 2'), el('span', '', s.token ? s.name : (r === 0 ? 'esperando jugador…' : 'opcional (partida de 3)')));
+      if (s.token) {
+        li.append(el('i', '', room.connected(r) ? '● conectado' : '○ desconectado'));
+        const lib = el('button', 'liberar', 'Liberar');
+        lib.title = 'Liberar el lado para que entre otra persona';
+        lib.onclick = () => room.release(r);
+        li.append(lib);
+      }
+      ul.append(li);
+    });
     $('lobby-empezar').disabled = !ready();
     broadcast();
   }
@@ -267,7 +283,7 @@
     syncNames();
     writeName(names[0]);
     const seed = MATCH.newSeed();
-    setupMatch(seed, 0, [newPlayer(), newPlayer()]);
+    setupMatch(seed, 0, Array.from({ length: jugadores() }, newPlayer));
     AUDIO.unlock();
     ACTA.start({
       seed, orient: STAGE.orient, nombres: names.slice(), tiempo: TIEMPO, cuentaMs: CUENTA_MS, red: RED.modo,
@@ -315,7 +331,8 @@
   // Respuesta de un jugador (anfitrión): se valida acá. No vale el Pokémon que ya eligió el otro.
   function onAnswer(seat, text) {
     if (V.phase !== 'pregunta') return { ok: false, msg: 'Ahora no se puede responder.' };
-    const p = V.players[seat], other = V.players[1 - seat];
+    const p = V.players[seat];
+    if (!p) return { ok: false, msg: 'Esta partida empezó sin vos: mirá y entrás en la próxima.' };
     ACTA.log('envia', { seat, text });
     if (p.locked) return { ok: false, msg: 'Ya elegiste en esta pregunta.' };
     // Intento rechazado: queda en el acta (motivo: desconocido | no-vale | repetido) para mostrarlo en la repetición.
@@ -326,15 +343,16 @@
     const poke = NAMES.resolve(text);
     if (!poke) return rechazo('desconocido', 'No conozco ese Pokémon');
     if (!V.valued.values.has(poke.d)) return rechazo('no-vale', `${NAMES.label(poke)} no vale acá`, poke);
-    if (other.locked && other.locked.d === poke.d) return rechazo('repetido', `${NAMES.label(poke)} ya lo eligió ${seatName(1 - seat)}`, poke);
+    const dueño = others(seat).find(([o]) => o.locked && o.locked.d === poke.d);
+    if (dueño) return rechazo('repetido', `${NAMES.label(poke)} ya lo eligió ${seatName(dueño[1])}`, poke);
     p.locked = poke;
     p.typing = '';
     ACTA.log('elige', { seat, d: poke.d, nombre: NAMES.label(poke), bloques: V.valued.values.get(poke.d).blocks });
     AUDIO.SFX.item();
     renderSeats();
     broadcast(); save();
-    if (V.players.every((x) => x.locked)) setTimeout(() => closeQuestion('ambos'), 700);
-    return { ok: true, msg: `Elegiste ${NAMES.label(poke)}. Esperando al otro…` };
+    if (V.players.every((x) => x.locked)) setTimeout(() => closeQuestion('todos'), 700);
+    return { ok: true, msg: `Elegiste ${NAMES.label(poke)}. ${esperando()}` };
   }
   function onTyping(seat, text) {
     if (V.phase !== 'pregunta' || V.players[seat].locked) return;
@@ -346,16 +364,16 @@
   }
 
   // Cierra la pregunta (anfitrión): quien no eligió juega lo que tenía escrito, si vale y no es el del otro.
-  // motivo: 'ambos' (eligieron los dos) · 'tiempo' (se terminó el reloj) · 'enter' (lo cerró el anfitrión).
+  // motivo: 'todos' (eligieron todos) · 'tiempo' (se terminó el reloj) · 'enter' (lo cerró el anfitrión).
   function closeQuestion(motivo = 'enter') {
     if (!isHost() || V.phase !== 'pregunta') return;
     const escrito = V.players.map((p) => p.typing);
-    const porTiempo = [false, false];
+    const porTiempo = V.players.map(() => false);
     V.players.forEach((p, i) => {
       if (p.locked) return;
       const poke = NAMES.resolve(p.typing, true);
-      const other = V.players[1 - i];
-      if (poke && V.valued.values.has(poke.d) && !(other.locked && other.locked.d === poke.d)) { p.locked = poke; porTiempo[i] = true; }
+      const tomado = others(i).some(([o]) => o.locked && o.locked.d === poke?.d);
+      if (poke && V.valued.values.has(poke.d) && !tomado) { p.locked = poke; porTiempo[i] = true; }
     });
     digAndShow();
     ACTA.log('cierra', {
@@ -378,7 +396,7 @@
     broadcast(); save();
   }
 
-  // Cava los dos pozos a la vez con lo elegido (igual en las dos pantallas: los bloques salen de la semilla).
+  // Cava todos los pozos a la vez con lo elegido (igual en todas las pantallas: los bloques salen de la semilla).
   function digAndShow() {
     V.phase = 'cavando';
     ui.reloj.classList.add('oculto');
@@ -393,7 +411,7 @@
       p.typing = '';
     });
     renderSeats();
-    let pending = 2;
+    let pending = V.players.length;
     const doneOne = () => { if (--pending === 0) revealBoth(); };
     if (V.players.every((p) => !p.last.blocks)) AUDIO.SFX.zero();
     V.players.forEach((p, i) => {
@@ -421,8 +439,8 @@
   }
 
   function resultView() {
-    const [a, b] = V.players;
-    ui.estado.textContent = a.depth === b.depth ? 'Van empatados' : `Va ganando ${seatName(a.depth > b.depth ? 0 : 1)}`;
+    const lid = leaders();
+    ui.estado.textContent = lid.length > 1 ? 'Van empatados' : `Va ganando ${seatName(lid[0])}`;
     ui.sig.textContent = V.idx + 1 < N_PREGUNTAS ? 'Siguiente pregunta ▸' : 'Ver quién ganó ▸';
     ui.sig.classList.toggle('oculto', !isHost()); // avanza el anfitrión
     if (!isHost()) ui.estado.textContent += ` · esperando a ${seatName(0)}`;
@@ -449,8 +467,8 @@
   function finish() {
     V.phase = 'final';
     ui.sig.classList.add('oculto');
-    const [a, b] = V.players;
-    const winner = a.depth === b.depth ? -1 : (a.depth > b.depth ? 0 : 1);
+    const lid = leaders();
+    const winner = lid.length > 1 ? -1 : lid[0];
     const t = $('final-titulo');
     t.innerHTML = '';
     if (winner < 0) t.append('¡EMPATE!');
@@ -542,7 +560,7 @@
           r.className = kind === 'online' ? 'oculto' : `red-${kind}`;
         },
         onMessage: (m) => {
-          if (m.t === 'state' && m.snap) { mySeat = Number(m.you) === 0 ? 0 : 1; applySnap(m.snap); }
+          if (m.t === 'state' && m.snap) { mySeat = [1, 2].includes(Number(m.you)) ? Number(m.you) : 1; applySnap(m.snap); }
           else if (m.t === 'note') setNote(!!m.ok, String(m.msg || ''));
           else if (m.t === 'error') { const r = $('red-estado'); r.textContent = String(m.msg || 'Error'); r.className = 'red-error'; }
         },
@@ -567,14 +585,14 @@
   // Aplica la foto del anfitrión: avanza la vista igual que en su pantalla (o la rearma si quedó desfasada).
   function applySnap(s) {
     if (!s || typeof s !== 'object') return;
-    (Array.isArray(s.names) ? s.names : []).slice(0, 2).forEach((n, i) => { names[i] = NET.cleanName(n); });
-    (Array.isArray(s.on) ? s.on : []).slice(0, 2).forEach((o, i) => { online[i] = !!o; });
-    const typing = Array.isArray(s.typing) ? s.typing.map((t) => NET.cleanText(t)) : ['', ''];
+    (Array.isArray(s.names) ? s.names : []).slice(0, 3).forEach((n, i) => { names[i] = NET.cleanName(n); });
+    (Array.isArray(s.on) ? s.on : []).slice(0, 3).forEach((o, i) => { online[i] = !!o; });
+    const typing = Array.isArray(s.typing) ? s.typing.slice(0, 3).map((t) => NET.cleanText(t)) : [];
     if (s.phase === 'lobby' || !s.seed) return waitingView(`Esperando que ${seatName(0)} empiece la partida…`);
     if (s.phase === 'final' && V.phase === 'final' && V.seed === s.seed) return;
     const r = VSAVE.unpack(s);
     if (!r) return;
-    const same = V.seed === r.seed && V.players.length === 2;
+    const same = V.seed === r.seed && V.players.length === r.players.length;
     if (V.phase === 'cavando' && same && r.idx === V.idx) return; // animando: la foto ya la vamos a alcanzar
     if (r.phase === 'cuenta') {
       if (!(same && V.phase === 'cuenta')) { setupMatch(r.seed, 0, r.players); cuentaView(Number(s.cuenta) || 0); }
@@ -641,7 +659,7 @@
         if (!confirm('¿Terminar esta partida y volver a la sala de espera?')) return true;
         ACTA.log('abandono');
         V.phase = 'lobby';
-        V.players = [newPlayer(), newPlayer()];
+        V.players = [];
         if (room && room.save) room.save(null);
         show('final', false); show('versus', false); show('lobby');
         renderLobby();

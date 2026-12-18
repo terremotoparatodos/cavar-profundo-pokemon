@@ -13,7 +13,7 @@
 //   envia {seat,text}     cada intento de elegir · elige {seat,d,nombre,bloques} · rechazo {seat,text,motivo,d?}
 //                         (motivo: desconocido | no-vale | repetido)
 //   aviso {ok,msg}        mensaje que aparece bajo el cuadro de la pantalla grabada
-//   cierra {motivo: ambos|tiempo|enter, elegidos, bloques, detalle[], unaEnUnMillon}
+//   cierra {motivo: todos|tiempo|enter (v2 anterior: ambos), elegidos, bloques, detalle[], unaEnUnMillon}
 //   revela {profundidad, medallas} · conexion {seat,on} · sonido {on}
 // Cabecera: semilla, nombres, tiempo, pantalla, y copia de cada pregunta (texto, válidas y bloques de cada
 // respuesta), para que la repetición salga igual aunque el juego cambie después.

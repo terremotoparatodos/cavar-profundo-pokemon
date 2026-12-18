@@ -202,7 +202,28 @@
     '.rrW...Wrr..',
   ];
   const MISTY_PAL = { O: '#f0682a', S: '#f3c39a', E: '#20202a', R: '#e3262b', Y: '#ffd12a', B: '#3d6fd6', r: '#d8262b', W: '#f4f4f4' };
-  const CHARS = { rojo: [TRAINER, TRAINER_PAL], misty: [MISTY, MISTY_PAL] };
+  // Tercer jugador del versus, al estilo de Gary/Azul (el rival de Rojo): pelo castaño en punta, remera violeta,
+  // collar, pantalón oscuro. Dibujo propio en 12×16.
+  const GARY = [
+    '...H.H.H....',
+    '..HHHHHHH...',
+    '.HHHHHHHHH..',
+    'HHHHHHHHHHH.',
+    '.HHSSSSSHH..',
+    '.HSSESSESH..',
+    '..SSSSSSS...',
+    '...SSSSS....',
+    '..PPPGPPP...',
+    '.PPPPPPPPP..',
+    'SPPPPPPPPPS.',
+    'S.PPPPPPP.S.',
+    '..NNNNNNN...',
+    '..NNN.NNN...',
+    '..NNN.NNN...',
+    '.bbb...bbb..',
+  ];
+  const GARY_PAL = { H: '#a0602c', S: '#f3c39a', E: '#20202a', P: '#7a4fc0', G: '#d8d8e0', N: '#2b2b3a', b: '#5a3a22' };
+  const CHARS = { rojo: [TRAINER, TRAINER_PAL], misty: [MISTY, MISTY_PAL], azul: [GARY, GARY_PAL] };
 
   function drawDigger(ctx, cx, footY, swing, t, char = 'rojo') {
     const [MAP, PAL] = CHARS[char] || CHARS.rojo;

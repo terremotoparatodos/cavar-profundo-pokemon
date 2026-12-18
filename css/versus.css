@@ -133,3 +133,35 @@
 #lobby-nombre, #unirse-nombre { display: block; width: 100%; margin-top: 8px; font-family: inherit; font-size: 24px; padding: 12px 16px;
   background: #000; color: #fff; border: 5px solid #a0a0a0; outline: none; }
 #unirse b { color: #ffe066; letter-spacing: 6px; }
+
+/* ---------- Versus de a 3 (.tres): Rojo, Misty y Gary ---------- */
+.lado-2 .vs-tag { border-left: 10px solid #7a4fc0; }
+.tres .vs-nombre { font-size: 16px; }
+.tres .vs-prof { font-size: 26px; }
+.tres .vs-listo { font-size: 14px; }
+.tres .vs-carta { gap: 8px; padding: 8px 10px; }
+.tres .vs-carta .carta-img { width: 64px; height: 64px; }
+.tres .vs-carta .carta-nombre { font-size: 13px; margin-bottom: 4px; }
+.tres .vs-carta .carta-bloques { font-size: 26px; }
+.tres .vs-carta .carta-share { font-size: 10px; }
+.tres .vs-carta .carta-tier { font-size: 11px; padding: 5px 7px; bottom: -18px; }
+.tres .vs-toast { font-size: 13px; padding: 8px 10px; }
+.tres .vs-medallas { display: grid; grid-template-columns: repeat(4, auto); }
+.tres .vs-medallas .slot { width: 34px; height: 34px; }
+/* vertical: el tercer pozo llega al borde, pero su interfaz termina donde empiezan los botones de las apps */
+.vertical.tres .lado-0 .vs-tag, .vertical.tres .lado-0 .vs-carta { left: 8px; right: 4px; }
+.vertical.tres .lado-1 .vs-tag, .vertical.tres .lado-1 .vs-carta { left: 4px; right: 4px; }
+.vertical.tres .lado-2 .vs-tag, .vertical.tres .lado-2 .vs-carta { left: 4px; right: 178px; }
+.vertical.tres .lado-1 .vs-toast, .vertical.tres .lado-2 .vs-toast { left: 50%; }
+.vertical.tres .lado-2 .vs-toast { left: calc(50% - 85px); }
+.vertical.tres .vs-medallas { left: 8px; }
+.vertical.tres .vs-cuenta { right: 170px; }
+/* horizontal: tres pozos a la izquierda y la pregunta en la columna de la derecha */
+.horizontal.tres .vs-panel { left: 1456px; width: 448px; }
+.horizontal.tres .vs-siguiente { left: 1456px; width: 448px; }
+.horizontal.tres .vs-cuenta { right: 480px; }
+.horizontal.tres .vs-q { font-size: 21px; }
+#final-versus:has(.vs-col:nth-child(3)) { grid-template-columns: 1fr 1fr 1fr; }
+/* vertical de a 3: medallas en una fila chica debajo de los pies, dentro de la zona segura (hasta y 880) */
+.vertical.tres .vs-medallas { display: flex; top: 842px; }
+.vertical.tres .vs-medallas .slot { width: 28px; height: 28px; }
