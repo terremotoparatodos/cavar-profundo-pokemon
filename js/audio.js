@@ -2,12 +2,16 @@
 (() => {
   let ctx = null;
   let muted = localStorage.getItem('cavar-mute') === '1';
-  const ac = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
+  // Render fuera de tiempo real (repetición desde el acta): contexto offline y tiempo base de cada sonido.
+  let offline = null, base = 0;
+  const ac = () => offline || (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
+  const startAt = (a, at) => (offline ? base : a.currentTime) + at;
+  const silenced = () => muted && !offline;
 
   function tone(freq, dur, { type = 'square', vol = 0.12, at = 0, slide = 0 } = {}) {
-    if (muted) return;
+    if (silenced()) return;
     const a = ac();
-    const t0 = a.currentTime + at;
+    const t0 = startAt(a, at);
     const o = a.createOscillator();
     const g = a.createGain();
     o.type = type;
@@ -21,9 +25,9 @@
   }
 
   function noise(dur, { vol = 0.25, freq = 900, at = 0 } = {}) {
-    if (muted) return;
+    if (silenced()) return;
     const a = ac();
-    const t0 = a.currentTime + at;
+    const t0 = startAt(a, at);
     const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
@@ -60,6 +64,14 @@
     SFX,
     get muted() { return muted; },
     toggle() { muted = !muted; localStorage.setItem('cavar-mute', muted ? '1' : '0'); return muted; },
-    unlock() { if (!muted) ac().resume(); },
+    unlock() { if (!muted && !offline) ac().resume(); },
+    // log: [{ t (ms), name, args }] → AudioBuffer con todos los sonidos en su momento (para la repetición).
+    async renderOffline(log, durMs, sampleRate = 48000) {
+      offline = new OfflineAudioContext(2, Math.ceil(sampleRate * durMs / 1000), sampleRate);
+      try {
+        for (const ev of log) { base = ev.t / 1000; if (SFX[ev.name]) SFX[ev.name](...(ev.args || [])); }
+        return await offline.startRendering();
+      } finally { offline = null; base = 0; }
+    },
   };
 })();

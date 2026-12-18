@@ -18,6 +18,7 @@
 
   let world = null, room = null, client = null;
   let ROLE = 'off'; // 'host' | 'remote'
+  let REPLAY = false; // repetición desde el acta: los pasos los da el acta, no los relojes
   let mySeat = 0;
   const V = { phase: 'off', nivel: 'facil', seed: 0, prompts: [], idx: 0, valued: null, deadline: 0, cuentaHasta: 0, players: [] };
   const names = ['', '', ''];
@@ -182,6 +183,7 @@
     ui.reloj.classList.add('oculto');
     ui.entrada.classList.add('oculto');
     ui.cuenta.classList.remove('oculto');
+    renderSeats(); // nombres visibles desde la cuenta
     const fin = performance.now() + msLeft;
     let last = null;
     const paso = () => {
@@ -304,7 +306,7 @@
     ACTA.log('cuenta', { ms });
     cuentaView(ms);
     broadcast(); save();
-    setTimeout(() => { if (V.phase === 'cuenta') { ACTA.log('ya'); ask(); } }, ms);
+    setTimeout(() => { if (!REPLAY && V.phase === 'cuenta') { ACTA.log('ya'); ask(); } }, ms);
   }
 
   function ask() {
@@ -326,7 +328,7 @@
     ui.num.textContent = sec;
     if (sec !== lastSec && sec <= 5 && sec > 0) AUDIO.SFX.tick();
     lastSec = sec;
-    if (left <= 0 && isHost()) closeQuestion('tiempo');
+    if (left <= 0 && isHost() && !REPLAY) closeQuestion('tiempo');
   }, 50);
 
   // Respuesta de un jugador (anfitrión): se valida acá. No vale el Pokémon que ya eligió el otro.
@@ -352,7 +354,7 @@
     AUDIO.SFX.item();
     renderSeats();
     broadcast(); save();
-    if (V.players.every((x) => x.locked)) setTimeout(() => closeQuestion('todos'), 700);
+    if (!REPLAY && V.players.every((x) => x.locked)) setTimeout(() => closeQuestion('todos'), 700);
     return { ok: true, msg: `Elegiste ${NAMES.label(poke)}. ${esperando()}` };
   }
   function onTyping(seat, text) {
@@ -643,7 +645,57 @@
   }
   $('lobby-cerrar').onclick = closeRoom;
 
+  // ---------- repetición (repeticion.html): reproduce un acta en esta pantalla, paso a paso ----------
+  function replay(w, acta) {
+    world = w;
+    ROLE = 'host';
+    REPLAY = true;
+    mySeat = 0;
+    buildUi();
+    $('stage').classList.add('modo-versus');
+    show('inicio', false); show('hud', false);
+    const n = (acta.nombres || []).length;
+    for (let i = 0; i < 3; i++) { names[i] = NET.cleanName((acta.nombres || [])[i] || ''); online[i] = i < n; }
+    setupMatch(acta.seed, 0, Array.from({ length: n }, newPlayer), acta.nivel || 'dificil');
+    const poke = (d) => (Number(d) > 0 ? NAMES.byDex(Number(d)) : null);
+    const pendientes = []; // pasos que esperan a que termine de cavar (p. ej. 'siguiente')
+    setInterval(() => { while (pendientes.length && pendientes[0]()) pendientes.shift(); }, 20);
+    return function paso(e) {
+      switch (e.e) {
+        case 'cuenta': return cuentaView(Number(e.ms) || CUENTA_MS);
+        case 'ya': return ask();
+        case 'entrada':
+          if (e.seat !== mySeat || V.phase !== 'pregunta') return;
+          ui.input.value = String(e.text || '');
+          ui.aviso.textContent = '';
+          return CARD.suggestions(ui.sug, ui.input.value, () => {}, ui.input);
+        case 'flecha':
+          if (e.seat !== mySeat) return;
+          return CARD.suggestKeys({ key: e.key, preventDefault() {} }, ui.sug, ui.input);
+        case 'escribe': return onTyping(e.seat, NET.cleanText(e.text));
+        case 'envia': {
+          if (V.phase !== 'pregunta') return;
+          ui.sug.innerHTML = e.seat === mySeat ? '' : ui.sug.innerHTML;
+          const r = onAnswer(e.seat, NET.cleanText(e.text));
+          if (e.seat === mySeat) setNote(r.ok, r.msg);
+          return;
+        }
+        case 'cierra':
+          if (V.phase !== 'pregunta') return;
+          // Lo elegido sale del acta (incluye lo resuelto al terminarse el tiempo).
+          V.players.forEach((p, i) => { p.locked = poke((e.elegidos || [])[i]); p.typing = ''; });
+          return closeQuestion(e.motivo || 'tiempo');
+        case 'siguiente':
+          pendientes.push(() => { if (V.phase !== 'resultado') return false; next(); return true; });
+          return;
+        case 'conexion': online[e.seat] = !!e.on; return renderSeats();
+        default:
+      }
+    };
+  }
+
   window.VERSUS = {
+    replay,
     openLobby,
     join,
     // Al cargar la página: si había una sala abierta en este navegador, volver a ella con el mismo código.

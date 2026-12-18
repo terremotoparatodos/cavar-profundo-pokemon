@@ -58,16 +58,16 @@
 .vertical .vs-q { font-size: 28px; margin-bottom: 8px; }
 .vertical .vs-reloj { margin-top: 26px; height: 20px; }
 .vertical .vs-estado { font-size: 17px; margin-top: 10px; }
-.vertical .vs-tag { top: 392px; }
+.vertical .vs-tag { top: 410px; }
 .vertical .vs-nombre { font-size: 20px; }
 .vertical .vs-prof { font-size: 34px; }
-.vertical .vs-carta { top: 470px; height: 120px; }
+.vertical .vs-carta { top: 488px; height: 118px; }
 .vertical .vs-carta .carta-img { width: 92px; height: 92px; border-width: 4px; }
 .vertical .vs-carta .carta-nombre { font-size: 16px; margin-bottom: 6px; }
 .vertical .vs-carta .carta-bloques { font-size: 34px; }
 .vertical .vs-carta .carta-share { font-size: 11px; margin-top: 6px; }
-.vertical .vs-siguiente { top: 604px; left: 40px; right: 170px; }
-.vertical .vs-toast { top: 680px; }
+.vertical .vs-siguiente { top: 620px; left: 40px; right: 170px; }
+.vertical .vs-toast { top: 690px; }
 .vertical .vs-medallas { top: 822px; }
 .vertical .lado-0 .vs-tag, .vertical .lado-0 .vs-carta, .vertical .lado-0 .vs-medallas { left: 16px; }
 .vertical .lado-0 .vs-tag, .vertical .lado-0 .vs-carta { right: 8px; }

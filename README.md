@@ -52,6 +52,12 @@ Las dos pantallas principales usan la misma estructura (`js/markup.js`) y cambia
 **Difícil** (cruces de 10 a 45 respuestas: región, letra, doble tipo…). Se elige en el inicio y en la sala de espera;
 queda en la partida guardada y en el acta.
 
+**Video desde el acta:** `repeticion.html?acta=URL` vuelve a jugar la partida tal cual (vertical por defecto,
+`&orient=horizontal`). Para exportarla cuadro por cuadro con reloj virtual (sale fluida aunque la PC esté ocupada):
+`node scripts/render-acta.mjs --acta .cache/actas/x.json --out D:/ruta/x` → `x.mp4` (sin audio), `x.wav` (sonidos del
+juego, con los pitidos de la cuenta) y `x.json` (duración y tramos del acta que se muestran: las pausas largas entre
+preguntas se acortan). Requiere el sitio servido en `http://localhost:5380`.
+
 **Versiones:** los `<script>` y `<link>` de `index.html` / `horizontal.html` llevan `?v=…`; cambiarlo en cada
 publicación para que ningún navegador mezcle archivos viejos y nuevos.
 
